@@ -429,58 +429,30 @@ class DumpFiles:
     def addr_of(self, cell: Cell) -> int:
         return self.base[cell.segment] + cell.offset
 
-    def to_bin(self, path: str = "out/out.bin") -> None:
+    def to_bin(self) -> bytes:
         size = max((self.addr_of(c) + c.size for c in self.cells), default=0)
         image = bytearray(size)
         for cell in self.cells:
             addr = self.addr_of(cell)
             blob = cell.blob or b""
             image[addr : addr + cell.size] = blob
-        Path(path).write_bytes(image)
+        return bytes(image)
 
-    def to_listing(self, path: str = "out/listing.txt") -> None:
+    def to_listing(self) -> str:
         lines = []
         for cell in self.cells:
             addr = self.addr_of(cell)
             hexs = cell.blob.hex(" ") if cell.blob else ""
             lines.append(f"{addr:08x} - {hexs} - {cell.statement.term.text}")
-        Path(path).write_text("\n".join(lines) + "\n")
+        return "\n".join(lines) + "\n"
 
 
-def main() -> None:
-    src = """\
-.data
-string:  .pstr 'Hello world'
-
-.text
-    addi r1, r0, string
-    lbu  r2, [r1+0]
-    addi r1, r1, 1
-loop:
-    lbu  r3, [r1+0]
-    sb   r3, [r0+0x84]
-    addi r1, r1, 1
-    addi r2, r2, -1
-    bne  r2, r0, loop
-    halt
-"""
-
-    lexer = Lexer(src, "example.asm")
-    tokens = lexer.get_tokens()
-
-    parser = Parser(tokens)
-
+def translate(source: str, src_name: str = "source.asm") -> tuple[bytes, str]:
+    tokens = Lexer(source, src_name).get_tokens()
     preprocessor = Preprocessor()
-    statements = preprocessor.run(parser.parse())
-
-    translator = Translator(statements, preprocessor.consts)
-    translator.walk1()
-    translator.walk2()
-
-    files_instance = DumpFiles(translator.cells, translator.base)
-    files_instance.to_listing()
-    files_instance.to_bin()
-
-
-if __name__ == "__main__":
-    main()
+    statements = preprocessor.run(Parser(tokens).parse())
+    tr = Translator(statements, preprocessor.consts)
+    tr.walk1()
+    tr.walk2()
+    files = DumpFiles(tr.cells, tr.base)
+    return files.to_bin(), files.to_listing()
