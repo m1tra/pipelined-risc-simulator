@@ -5,7 +5,7 @@ from common import Opcode
 from isa import Instruction, decode, mnemonic
 from machine.alu import AluOp, Flags
 from machine.datapath import Datapath
-from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, Controls, MemSize, PCMuxSignals, RFWriteSignals
+from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, Controls, IEMux, MemSize, PCMuxSignals, RFWriteSignals
 
 import logging
 
@@ -61,7 +61,6 @@ class ControlUnit:
         self.intSchedule: list[tuple[int, str]] = []
         
         self.irq_pending:  bool = False
-        self.irq_enabled: bool = True
         
         self.in_interupt: bool = False # for journal
         
@@ -75,15 +74,15 @@ class ControlUnit:
             self.irq_pending = True
             self.compact_log.append(f"t{self.tick:04d} IRQ request (input {ch!r})")
 
-        if self.state == State.FETCH and self.irq_pending and self.irq_enabled:
+        if self.state == State.FETCH and self.irq_pending and self.dp.ie:
+            
             self.execute_controls(Controls(
                 irq=True,
-                ld_ie=True, sel_ie=False,
+                ld_ie=True, sel_ie=IEMux.LOAD_0,
                 rf_req=True, rf_we=True, sel_write=RFWriteSignals.PC,
                 ld_pc=True, sel_pc=PCMuxSignals.VECTOR,
             ))
             
-            print(self.dp.pc)
             
             self.irq_pending = False
             self.in_interrupt = True  
@@ -102,7 +101,7 @@ class ControlUnit:
         self.dp.imm = inst.imm
         
         opcode: Opcode = inst.opcode
-        
+
         flags: Flags = self.dp.flags
         
         
@@ -125,15 +124,15 @@ class ControlUnit:
         self.signals = controls
         self.execute_controls(controls)
         
-        # logger.debug(
-        #     "TICK %4d STATE=%-11s PC=0x%04x IR=0x%08x %s RF=%s",
-        #     self.tick,
-        #     self.state.name,
-        #     self.dp.pc,
-        #     self.dp.ir,
-        #     mnemonic(self.dp.ir),
-        #     " ".join(f"{r:08x}" for r in self.dp.rf.regs),
-        # )
+        logger.debug(
+            "TICK %4d STATE=%-11s PC=0x%04x IR=0x%08x %s RF=%s",
+            self.tick,
+            self.state.name,
+            self.dp.pc,
+            self.dp.ir,
+            mnemonic(self.dp.ir),
+            " ".join(f"{r:08x}" for r in self.dp.rf.regs),
+        )
         
         if self.state == State.FETCH:
             self.compact_log.append(
@@ -289,13 +288,26 @@ class ControlUnit:
             case Opcode.NOP:
                 return Controls()
             
+            case Opcode.EI:
+                return Controls(
+                    ld_ie=True, sel_ie=IEMux.LOAD_1
+                )
+            
+            case Opcode.DI:
+                return Controls(
+                    ld_ie=True, sel_ie=IEMux.LOAD_0
+                )
+            
+            case Opcode.IRET:
+                return Controls(
+                    ld_ie=True, sel_ie=IEMux.LOAD_1,
+                    sel_l_alu=AluLeftMux.RS1_VAL,
+                    operation=AluOp.PASS_A
+                )
+            
             case Opcode.HALT:
                 return Controls(halt=True)
-            
-            case Opcode.IRET | Opcode.EI | Opcode.DI:
-                raise NotImplementedError(
-                    "Прерывания пока не реализованы"
-                )
+
 
             case _:
                 raise ValueError(f"Неизвестный opcode: {opcode}")
@@ -415,6 +427,8 @@ class ControlUnit:
                 Opcode.SW 
                 | Opcode.SB
                 | Opcode.NOP
+                | Opcode.EI
+                | Opcode.DI
             ):
                 return Controls(
                     ld_pc=True,
@@ -439,8 +453,8 @@ class ControlUnit:
                     sel_pc=PCMuxSignals.ALU,      
                 )
 
-            case Opcode.RET:
-                # TODO переделать decode ra -> PC
+            case Opcode.RET | Opcode.IRET:
+                # TODO переделать decode r15 -> PC
                 return Controls(
                     ld_pc=True,
                     sel_pc=PCMuxSignals.ALU,   
@@ -456,7 +470,11 @@ class ControlUnit:
             dp.ei_latch()
             #r14 <- pc
             dp.rd = RETURN_REG
+            dp.write_rf_mux(c.sel_write)
             #pc <- vector
+            dp.pc_mux(c.sel_pc)
+            dp.pc_latch()
+            return 
             
         #alu
         if c.sel_r_alu is not None:
@@ -499,3 +517,7 @@ class ControlUnit:
                 dp.rs1_mux()
                 dp.rs2_mux()
                 dp.read_rf_rd()
+                
+        if c.ld_ie:
+            dp.ei_mux(c.sel_ie)
+            dp.ei_latch()

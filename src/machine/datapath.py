@@ -114,7 +114,7 @@ class Datapath:
         self.pc = 0
         self.ir = 0
         self.flags = Flags()
-        self.ie = 0
+        self.ie = 1
         
         self.rs1 = 0
         self.rs2 = 0

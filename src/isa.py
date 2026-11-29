@@ -25,6 +25,7 @@ class Format(Enum):
     B = "B"
     U = "U"
     J = "J"
+    R = "R"
     NONE = "N"
 
 
@@ -63,8 +64,8 @@ OPCODE_FORMAT: dict[Opcode, Format] = {
     Opcode.LUI: Format.U,
     Opcode.J: Format.J,
     Opcode.CALL: Format.J,
-    Opcode.RET: Format.NONE,
-    Opcode.IRET: Format.NONE,
+    Opcode.RET: Format.R,
+    Opcode.IRET: Format.R,
     Opcode.EI: Format.NONE,
     Opcode.DI: Format.NONE,
     Opcode.HALT: Format.NONE,
@@ -100,6 +101,13 @@ def encode_j(op: Opcode, addr26: int) -> int:
     """op[31:26] addr26[25:0]"""
     return (op << OP_SHIFT) | (addr26 & MASK26)
 
+
+def encode_r(op: Opcode) -> int:
+    """op[31:26] r15|r14[25:22] 0[21:0]"""
+    if op == Opcode.RET:
+        return (op << OP_SHIFT) | (15 << RD_SHIFT)
+    elif op == Opcode.IRET:
+        return (op << OP_SHIFT) | (14 << RD_SHIFT)
 
 def encode_n(op: Opcode) -> int:
     """op[31:26] 0[25:0]"""
@@ -152,6 +160,8 @@ def encode(instruction: AsmInstruction) -> int:  # noqa: PLR0911
         case Format.J:
             (addr,) = operands
             return encode_j(op, _imm(addr, "addr26"))
+        case Format.R:
+            return encode_r(op)
         case Format.NONE:
             return encode_n(op)
     msg = f"неизвестный формат для {op}"
@@ -179,6 +189,8 @@ def decode(word: int) -> Instruction:  # noqa: PLR0911
             return Instruction(op, rd, imm=word & MASK20)
         case Format.J:
             return Instruction(op, imm=word & MASK26)
+        case Format.R:
+            return Instruction(op, rs1=rd)
         case Format.NONE:
             return Instruction(op)
         case _:
@@ -226,5 +238,7 @@ def mnemonic(word: int) -> str:
             return f"{op} r{inst.rd}, {inst.imm}"
         case Format.J:
             return f"{op} {inst.imm}"
+        case Format.R:
+            return f"{op} r{inst.rs1}"
         case Format.NONE:
             return op

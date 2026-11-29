@@ -39,7 +39,7 @@ class Controls:
     #interrupt
     irq: bool = False 
     ld_ie: bool = False
-    sel_ie: bool = False
+    sel_ie: IEMux | None = None
     
     
     #alu

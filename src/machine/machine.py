@@ -29,7 +29,7 @@ class Machine:
         
         self.cu.intSchedule = schedule
 
-    def run(self, max_ticks: int = 100) -> SimulationResult:
+    def run(self, max_ticks: int = 500) -> SimulationResult:
         for _ in range(max_ticks):
             if self.cu.halted:
                 break
