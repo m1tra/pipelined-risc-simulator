@@ -2,7 +2,7 @@
 
 from isa import Instruction
 from machine.alu import AluOp, Flags, alu, u32
-from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, MemSize, PCMuxSignals, RFWriteSignals
+from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, IEMux, MemSize, PCMuxSignals, RFWriteSignals
 
 BYTE_MASK = 0xFF
 # TODO в config
@@ -10,6 +10,7 @@ BYTE_MASK = 0xFF
 MEM_SIZE = 4096
 PORT_IN = 0x80
 PORT_OUT = 0x84
+VECTOR = 0x04
 
 
 
@@ -113,6 +114,7 @@ class Datapath:
         self.pc = 0
         self.ir = 0
         self.flags = Flags()
+        self.ie = 0
         
         self.rs1 = 0
         self.rs2 = 0
@@ -135,19 +137,20 @@ class Datapath:
         self.rf_write_bus = 0
         
         self.pc_bus = 0
+        
+        self.ei_bus = 0
+    
 
     def begin_tick(self) -> None:
         self.mem.mem_rdy = False
         self.pc4 = u32(self.pc + 4)
         
 
-    def rs1_mux(self) -> int:
+    def rs1_mux(self) -> None:
         self.rs1_val = self.rf.read(self.rs1)
-        return self.rs1_val
 
-    def rs2_mux(self) -> int:
+    def rs2_mux(self) -> None:
         self.rs2_val = self.rf.read(self.rs2)
-        return self.rs2_val
 
     def left_alu_mux(self, sel_l_alu: AluLeftMux) -> None:
         if (sel_l_alu == AluLeftMux.RS1_VAL):
@@ -193,6 +196,8 @@ class Datapath:
                 self.rf_write_bus = self.pc4
             case RFWriteSignals.MEM:
                 self.rf_write_bus = self.mem_read_data
+            case RFWriteSignals.PC:
+                self.rf_write_bus = self.pc
         
     
     def write_rf(self):
@@ -212,8 +217,24 @@ class Datapath:
     def pc_mux(self, sel_pc: PCMuxSignals) -> None:
         if sel_pc == PCMuxSignals.PC4:
             self.pc_bus = self.pc4
-        else:
+            
+        elif sel_pc == PCMuxSignals.ALU:
             self.pc_bus = self.alu_result
+                 
+        elif sel_pc == PCMuxSignals.VECTOR:
+            self.pc_bus = VECTOR
+            
+        
             
     def pc_latch(self):
         self.pc = self.pc_bus
+
+
+    def ei_mux(self, sel_ie: IEMux):
+        if sel_ie == IEMux.LOAD_0:
+            self.ei_bus = 0
+        else:
+            self.ei_bus = 1
+            
+    def ei_latch(self):
+        self.ie = self.ei_bus

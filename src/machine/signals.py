@@ -22,14 +22,26 @@ class AddrMuxSignals(Enum):
 class PCMuxSignals(Enum):
     PC4 = auto()
     ALU = auto()
+    VECTOR = auto()
 
 class RFWriteSignals(Enum):
     MEM = auto()
     PC4 = auto()
     ALU = auto()
+    PC = auto()
+
+class IEMux(Enum):
+    LOAD_0 = auto()
+    LOAD_1 = auto()
 
 @dataclass
 class Controls:
+    #interrupt
+    irq: bool = False 
+    ld_ie: bool = False
+    sel_ie: bool = False
+    
+    
     #alu
     operation: AluOp | None = None
     sel_l_alu: AluLeftMux | None = None
@@ -53,5 +65,5 @@ class Controls:
     #pc
     ld_pc: bool = False
     sel_pc: PCMuxSignals | None = None
-
+    
     halt: bool = False

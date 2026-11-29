@@ -5,6 +5,7 @@ from translate.translator import translate
 
 
 def main():
+    
     parser = argparse.ArgumentParser(description="translator")
     parser.add_argument("source", type=Path, help="source code")
     parser.add_argument("target", type=Path, help="target")
@@ -23,3 +24,6 @@ def main():
     if args.listing:
         args.listing.write_text(listing, encoding="utf-8")
     
+    
+if __name__ == "__main__":
+    main()

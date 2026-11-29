@@ -37,6 +37,8 @@ LOAD_OPS = {Opcode.LW, Opcode.LBU}
 STORE_OPS = {Opcode.SW, Opcode.SB}
 INTERRUPT_OPS = {Opcode.EI, Opcode.DI, Opcode.IRET}
 
+RETURN_REG = 14
+
 
 class State(Enum):
     FETCH = auto()
@@ -48,7 +50,7 @@ class State(Enum):
 
 class ControlUnit:
     
-    def __init__(self, dp: Datapath) -> None:
+    def __init__(self, dp: Datapath ) -> None:
         self.dp = dp
         self.tick = 0
         self.state = State.FETCH
@@ -56,10 +58,40 @@ class ControlUnit:
         self.signals = Controls()
         self.compact_log: list[str] = []
         
+        self.intSchedule: list[tuple[int, str]] = []
+        
+        self.irq_pending:  bool = False
+        self.irq_enabled: bool = True
+        
+        self.in_interupt: bool = False # for journal
+        
     def step(self) -> None:
         if self.halted:
             raise StopIteration("Процессор остановлен")
-    
+        
+        while self.intSchedule and self.intSchedule[0][0] <= self.tick:
+            _, ch = self.intSchedule.pop(0)
+            self.dp.mem.input_port = ord(ch)
+            self.irq_pending = True
+            self.compact_log.append(f"t{self.tick:04d} IRQ request (input {ch!r})")
+
+        if self.state == State.FETCH and self.irq_pending and self.irq_enabled:
+            self.execute_controls(Controls(
+                irq=True,
+                ld_ie=True, sel_ie=False,
+                rf_req=True, rf_we=True, sel_write=RFWriteSignals.PC,
+                ld_pc=True, sel_pc=PCMuxSignals.VECTOR,
+            ))
+            
+            print(self.dp.pc)
+            
+            self.irq_pending = False
+            self.in_interrupt = True  
+            self.compact_log.append(f"t{self.tick:04d} IRQ enter handler")
+            
+            self.tick += 1
+            return
+        
         self.dp.begin_tick()
     
         inst = decode(self.dp.ir)
@@ -93,15 +125,15 @@ class ControlUnit:
         self.signals = controls
         self.execute_controls(controls)
         
-        logger.debug(
-            "TICK %4d STATE=%-11s PC=0x%04x IR=0x%08x %s RF=%s",
-            self.tick,
-            self.state.name,
-            self.dp.pc,
-            self.dp.ir,
-            mnemonic(self.dp.ir),
-            " ".join(f"{r:08x}" for r in self.dp.rf.regs),
-        )
+        # logger.debug(
+        #     "TICK %4d STATE=%-11s PC=0x%04x IR=0x%08x %s RF=%s",
+        #     self.tick,
+        #     self.state.name,
+        #     self.dp.pc,
+        #     self.dp.ir,
+        #     mnemonic(self.dp.ir),
+        #     " ".join(f"{r:08x}" for r in self.dp.rf.regs),
+        # )
         
         if self.state == State.FETCH:
             self.compact_log.append(
@@ -413,9 +445,19 @@ class ControlUnit:
                     ld_pc=True,
                     sel_pc=PCMuxSignals.ALU,   
                 )
+                    
+        
     def execute_controls(self, c: Controls) -> None:
         dp = self.dp
-
+        
+        if c.irq:
+            #ie = 0
+            dp.ei_mux(c.sel_ie)
+            dp.ei_latch()
+            #r14 <- pc
+            dp.rd = RETURN_REG
+            #pc <- vector
+            
         #alu
         if c.sel_r_alu is not None:
             dp.right_alu_mux(c.sel_r_alu)

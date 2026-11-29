@@ -455,4 +455,5 @@ def translate(source: str, src_name: str = "source.asm") -> tuple[bytes, str]:
     tr.walk1()
     tr.walk2()
     files = DumpFiles(tr.cells, tr.base)
+
     return files.to_bin(), files.to_listing()

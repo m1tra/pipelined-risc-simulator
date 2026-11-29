@@ -19,16 +19,23 @@ class Machine:
     def __init__(self) -> None:
         self.dp = Datapath()
         self.cu = ControlUnit(self.dp)
-
+        
     def load_program(self, program: bytes, start: int = 0) -> None:
         self.dp.mem.load_bytes(program, start)
+        
+    def load_interrupt(
+        self,
+        schedule: list[tuple[int, str]]) -> None:
+        
+        self.cu.intSchedule = schedule
 
-    def run(self, max_ticks: int = 100_000) -> SimulationResult:
+    def run(self, max_ticks: int = 100) -> SimulationResult:
         for _ in range(max_ticks):
             if self.cu.halted:
                 break
             self.cu.step()
         else:
+            print("\n".join(self.cu.compact_log))
             raise RuntimeError(f"limit max = {max_ticks} ticks ")
 
         mem = self.dp.mem

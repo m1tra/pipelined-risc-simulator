@@ -21,6 +21,7 @@ def main() -> None:
     )
 
     m = Machine()
+    m.load_interrupt([[10,'a']])
     m.load_program(args.binary.read_bytes())
     result = m.run()
 
