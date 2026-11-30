@@ -109,7 +109,6 @@ class ControlUnit:
         
         match self.state:
             case State.FETCH:
-                print(f"t{self.tick:04d} PC=0x{self.dp.pc:04x} {mnemonic(self.dp.ir)}")
                 controls = self.fetch()
             case State.DECODE:
                 controls = self.decode()

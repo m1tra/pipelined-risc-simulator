@@ -67,8 +67,9 @@ class Memory:
 
     def write_byte(self, addr: int, data: int) -> None:
         if addr == self.port_out:
-            self.io_log.append(f"output '{chr(data & BYTE_MASK)}'")
-            self.output_port.append(data & BYTE_MASK)
+            ch = data & BYTE_MASK
+            self.io_log.append(f"output '{ch if isinstance(ch, int) else chr(ch)}'")
+            self.output_port.append(ch)
             return
 
         self._check_ram_address(addr)

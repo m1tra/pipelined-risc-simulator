@@ -37,11 +37,13 @@ class Machine:
         else:
             
             print(self.dp.rf.regs)
+            
+            print("\n".join(self.cu.compact_log))
             raise RuntimeError(f"limit max = {max_ticks} ticks ")
 
         mem = self.dp.mem
         result = SimulationResult(
-            output="".join(chr(c) for c in mem.output_port),
+            output = "".join(chr(c) if isinstance(c, int) else c for c in mem.output_port),
             ticks=self.cu.tick,
             log=self.cu.compact_log,
             regs=self.dp.rf.regs.copy(),

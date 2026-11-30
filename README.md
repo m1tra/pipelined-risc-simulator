@@ -238,7 +238,8 @@ todo
 | LS(load/store)    | `lw sw lbu sb`                           | `op[31:26] rd[25:22] rs1[21:18] off18[17:0]`          |
 | B(branch)         | `beq bne blt bge bltu bgeu`              | `op[31:26] rs1[25:22] rs2[21:18] off18[17:0]`         |
 | U(upper)          | `lui`                                    | `op[31:26] rd[25:22] 0[21:20] imm20[19:0]`            |
-| J(jump)           | `j call`                                 | `op[31:26] addr26[25:0]`                              |
+| J(jump)           | `j`                                      | `op[31:26] addr26[25:0]`                              |
+| C(call)           | `call`                                   | `op[31:26] r15[25:22] addr20[19:0]`                              |
 | R(return)         | `ret iret`                               | `op[31:26] r15|r14[25:22]`                            |
 | —                 | `nop halt ei di`                         | `op[31:26] 0[25:0]`                                   |
 
