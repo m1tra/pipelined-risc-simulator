@@ -21,7 +21,7 @@ def main() -> None:
     )
 
     m = Machine()
-    m.load_interrupt([[10,'a'],[100,'a'],[150,'a'],[200,'a']])
+    m.load_interrupt([[400, 5],[600, 'A'],[700, 'l'],[800, 'i'],[900, 'c'],[1000, 'e']])
     m.load_program(args.binary.read_bytes())
     result = m.run()
 
@@ -29,6 +29,7 @@ def main() -> None:
     print("ticks:", result.ticks)
     print("--- compact log ---")
     print("\n".join(result.log))
+    print(result.regs)
 
 if __name__ == "__main__":
     main()

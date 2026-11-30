@@ -258,10 +258,25 @@ class Preprocessor:
         self.consts: dict[str, int | str] = {}
         self.counter = 0
 
-    def change_operand(self, op: Operand, args: dict[str, int | str]) -> Operand:
+    def change_operand(
+        self,
+        op: Operand,
+        args: dict[str, int | str],
+        local_labels: set[str],
+        suffix: str,
+    ) -> Operand:
 
-        if isinstance(op, str) and op in args:
-            return args[op]
+        if isinstance(op, str):
+            if op in args:
+                return args[op]
+            if op in local_labels:
+                return op + suffix
+
+        if isinstance(op, Addr) and isinstance(op.offset, str):
+            if op.offset in args:
+                op.offset = args[op.offset]
+            elif op.offset in local_labels:
+                op.offset = op.offset + suffix
 
         return op
 
@@ -279,7 +294,7 @@ class Preprocessor:
         body = statement.body
 
         if isinstance(body, AsmInstruction):
-            body.operands = [self.change_operand(op, args) for op in body.operands]
+            body.operands = [self.change_operand(op, args, local_labels, suffix) for op in body.operands]
 
         elif isinstance(body, Equ):
             if isinstance(body.value, str) and body.value in args:

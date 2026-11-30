@@ -29,13 +29,14 @@ class Machine:
         
         self.cu.intSchedule = schedule
 
-    def run(self, max_ticks: int = 500) -> SimulationResult:
+    def run(self, max_ticks: int = 30_00) -> SimulationResult:
         for _ in range(max_ticks):
             if self.cu.halted:
                 break
             self.cu.step()
         else:
-            print("\n".join(self.cu.compact_log))
+            
+            print(self.dp.rf.regs)
             raise RuntimeError(f"limit max = {max_ticks} ticks ")
 
         mem = self.dp.mem
@@ -46,5 +47,6 @@ class Machine:
             regs=self.dp.rf.regs.copy(),
             mem=mem.memory.copy(),
         )
+        print(self.dp.rf.regs)
         logger.info("simulation finished: %d ticks, output: %r", result.ticks, result.output)
         return result

@@ -70,8 +70,10 @@ class ControlUnit:
         
         while self.intSchedule and self.intSchedule[0][0] <= self.tick:
             _, ch = self.intSchedule.pop(0)
-            self.dp.mem.input_port = ord(ch)
             self.irq_pending = True
+            self.dp.mem.input_port = ch if isinstance(ch, int) else ord(ch)
+            
+        
             self.compact_log.append(f"t{self.tick:04d} IRQ request (input {ch!r})")
 
         if self.state == State.FETCH and self.irq_pending and self.dp.ie:
@@ -107,6 +109,7 @@ class ControlUnit:
         
         match self.state:
             case State.FETCH:
+                print(f"t{self.tick:04d} PC=0x{self.dp.pc:04x} {mnemonic(self.dp.ir)}")
                 controls = self.fetch()
             case State.DECODE:
                 controls = self.decode()
@@ -124,15 +127,15 @@ class ControlUnit:
         self.signals = controls
         self.execute_controls(controls)
         
-        logger.debug(
-            "TICK %4d STATE=%-11s PC=0x%04x IR=0x%08x %s RF=%s",
-            self.tick,
-            self.state.name,
-            self.dp.pc,
-            self.dp.ir,
-            mnemonic(self.dp.ir),
-            " ".join(f"{r:08x}" for r in self.dp.rf.regs),
-        )
+        # logger.debug(
+        #     "TICK %4d STATE=%-11s PC=0x%04x IR=0x%08x %s RF=%s",
+        #     self.tick,
+        #     self.state.name,
+        #     self.dp.pc,
+        #     self.dp.ir,
+        #     mnemonic(self.dp.ir),
+        #     " ".join(f"{r:08x}" for r in self.dp.rf.regs),
+        # )
         
         if self.state == State.FETCH:
             self.compact_log.append(
@@ -455,6 +458,7 @@ class ControlUnit:
 
             case Opcode.RET | Opcode.IRET:
                 # TODO переделать decode r15 -> PC
+                
                 return Controls(
                     ld_pc=True,
                     sel_pc=PCMuxSignals.ALU,   
@@ -471,6 +475,7 @@ class ControlUnit:
             #r14 <- pc
             dp.rd = RETURN_REG
             dp.write_rf_mux(c.sel_write)
+            dp.write_rf()
             #pc <- vector
             dp.pc_mux(c.sel_pc)
             dp.pc_latch()
