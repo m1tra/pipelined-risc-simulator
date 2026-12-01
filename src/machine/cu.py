@@ -232,8 +232,11 @@ class ControlUnit:
                     ld_flags=True
                 )
             case Opcode.LUI:
-                # TODO
-                pass
+                alu_op = AluOp.PASS_A
+                return Controls(
+                    operation=alu_op,
+                    sel_r_alu=AluRightMux.IMM,
+                )
             
             # lw rd, [rs1+off] - rd <- mem32[rs1 + off] don't set flags TODO write it in README also in sw
             case Opcode.LW | Opcode.LBU:

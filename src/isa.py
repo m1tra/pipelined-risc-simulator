@@ -195,7 +195,7 @@ def decode(word: int) -> Instruction:  # noqa: PLR0911
         case Format.B:
             return Instruction(op, rs1=rd, rs2=rs1, imm=sign_extend(word & MASK18, 18))
         case Format.U:
-            return Instruction(op, rd, imm=word & MASK20)
+            return Instruction(op, rd, imm=(word & MASK20)<<12)
         case Format.J:
             return Instruction(op, imm=word & MASK26)
         case Format.R:
@@ -228,6 +228,17 @@ def get_listing(cells: list[Cell], base: dict[str, int]) -> str:
 
 def from_bytes(data: bytes) -> list[int]:
     return [int.from_bytes(data[i : i + 4], "little") for i in range(0, len(data), 4)]
+
+"""
+TODO
+
+t0008 PC=0x0088 lui r1, 4294963200
+t0010 IRQ request (input 10)
+t0012 PC=0x008c addi r1, r1, -1
+
+НЕ НОРМ!
+
+"""
 
 
 

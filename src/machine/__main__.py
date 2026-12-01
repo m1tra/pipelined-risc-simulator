@@ -22,7 +22,7 @@ def main() -> None:
 
     m = Machine()
     # m.load_interrupt([[400, 5],[600, 'A'],[700, 'l'],[800, 'i'],[900, 'c'],[1000, 'e']])
-    m.load_interrupt([[400, 5],[450, 5],[500, 4],[650, 3],[700, 2],[750, 1]])
+    m.load_interrupt([[10, 10]])
     
     m.load_program(args.binary.read_bytes())
     result = m.run()
