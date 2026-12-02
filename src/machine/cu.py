@@ -1,6 +1,5 @@
 from enum import Enum, auto
 
-
 from common import Opcode
 from isa import Instruction, decode, mnemonic
 from machine.alu import AluOp, Flags
@@ -38,7 +37,6 @@ STORE_OPS = {Opcode.SW, Opcode.SB}
 INTERRUPT_OPS = {Opcode.EI, Opcode.DI, Opcode.IRET}
 
 RETURN_REG = 14
-
 
 class State(Enum):
     FETCH = auto()
@@ -200,7 +198,7 @@ class ControlUnit:
         
     def execution(self, opcode: Opcode):
         
-        
+    
         match opcode:
             # add rd,rs1,rs2
             case (
