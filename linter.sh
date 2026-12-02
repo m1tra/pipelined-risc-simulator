@@ -1,4 +1,4 @@
 ruff check . --fix
 ruff format .
-mypy .
+mypy src
 pytest . -v

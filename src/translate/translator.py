@@ -1,6 +1,5 @@
 # транслятор
 import copy
-from pathlib import Path
 
 from common import Term
 from isa import convert_asm_inst_to_inst
@@ -171,7 +170,7 @@ class Parser:
                 groups.append([])
             else:
                 groups[-1].append(tok)
-                
+
         groups = [g for g in groups if g]
 
         return AsmInstruction(head.text, [self.parse_operand(group) for group in groups])
@@ -181,9 +180,7 @@ class Parser:
 
         if name == ".pstr":
             args = [
-                decode_quoted(tok.text)
-                if tok.token in (TokenType.CHAR, TokenType.STRING)
-                else token_value(tok)
+                decode_quoted(tok.text) if tok.token in (TokenType.CHAR, TokenType.STRING) else token_value(tok)
                 for tok in line
                 if tok.token != TokenType.COMMA
             ]
@@ -194,7 +191,7 @@ class Parser:
             return Equ(str(args[0]), args[1])
 
         return Directive(name, args)
-    
+
     def parse_macro_call(self, line: list[Token]) -> MacroCall:
         name = line[0].text
         args = [token_value(tok) for tok in line[1:] if tok.token != TokenType.COMMA]

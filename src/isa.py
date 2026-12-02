@@ -112,8 +112,11 @@ def encode_r(op: Opcode) -> int:
     """op[31:26] r15|r14[25:22] 0[21:0]"""
     if op == Opcode.RET:
         return (op << OP_SHIFT) | (15 << RD_SHIFT)
-    elif op == Opcode.IRET:
+    if op == Opcode.IRET:
         return (op << OP_SHIFT) | (14 << RD_SHIFT)
+    msg = f"неподдерживаемая инструкция формата R: {op}"
+    raise ValueError(msg)
+
 
 def encode_n(op: Opcode) -> int:
     """op[31:26] 0[25:0]"""
@@ -138,7 +141,7 @@ def _imm(value: Operand, what: str) -> int:
     return value
 
 
-def encode(instruction: AsmInstruction) -> int:  # noqa: PLR0911
+def encode(instruction: AsmInstruction) -> int:  # noqa: C901, PLR0911
     if isinstance(instruction.op, str):
         instruction.op = Opcode[instruction.op.upper()]
     op = instruction.op
@@ -195,7 +198,7 @@ def decode(word: int) -> Instruction:  # noqa: PLR0911
         case Format.B:
             return Instruction(op, rs1=rd, rs2=rs1, imm=sign_extend(word & MASK18, 18))
         case Format.U:
-            return Instruction(op, rd, imm=(word & MASK20)<<12)
+            return Instruction(op, rd, imm=(word & MASK20) << 12)
         case Format.J:
             return Instruction(op, imm=word & MASK26)
         case Format.R:
@@ -229,20 +232,8 @@ def get_listing(cells: list[Cell], base: dict[str, int]) -> str:
 def from_bytes(data: bytes) -> list[int]:
     return [int.from_bytes(data[i : i + 4], "little") for i in range(0, len(data), 4)]
 
-"""
-TODO
 
-t0008 PC=0x0088 lui r1, 4294963200
-t0010 IRQ request (input 10)
-t0012 PC=0x008c addi r1, r1, -1
-
-НЕ НОРМ!
-
-"""
-
-
-
-def mnemonic(word: int) -> str:
+def mnemonic(word: int) -> str:  # noqa: C901, PLR0911
     if word == 0:
         return "(empty)"
     inst = decode(word)

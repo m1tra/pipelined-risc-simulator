@@ -4,6 +4,7 @@ from pathlib import Path
 
 from machine.machine import Machine
 
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="cpu model")
     parser.add_argument("binary", type=Path, help="code (.bin)")
@@ -21,9 +22,8 @@ def main() -> None:
     )
 
     m = Machine()
-    # m.load_interrupt([[400, 5],[600, 'A'],[700, 'l'],[800, 'i'],[900, 'c'],[1000, 'e']])
-    m.load_interrupt([[10, 10]])
-    
+    m.load_interrupt([(10, 10)])
+
     m.load_program(args.binary.read_bytes())
     result = m.run()
 
@@ -32,6 +32,7 @@ def main() -> None:
     print("--- compact log ---")
     print("\n".join(result.log))
     print(result.regs)
+
 
 if __name__ == "__main__":
     main()

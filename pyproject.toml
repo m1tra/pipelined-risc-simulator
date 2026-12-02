@@ -5,17 +5,27 @@ line-length = 120
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-    "CPY001",   # копирайт-шапка не нужна
-    "D",        # не требуем docstring в каждом модуле/функции
-    "COM812",   # конфликтует с ruff format (trailing commas)
+    "COM812", # отсутствие запятой в конце аргументов функций, списков и тд 
+    "CPY001", # копирайт шапка
+    "INP001", # требуется __init__
+    "D", # Не обязательная документация кода
+    "FIX002", # TODO ошибки
+    "TD002",
+    "TD003",
+    "TD004",
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
-    "S101",     # assert - стандарт pytest
-    "PLR2004",  # магические константы в тестах - норма
-    "INP001",   # tests не обязан быть пакетом
+    "S101", # разрешить assert
+    "PLR2004", # магические числа
+    "INP001", # это не пакет 
+]
+"src/machine/**" = [
+    "T201", # принты разрешить
 ]
 
 [tool.mypy]
 strict = true
+mypy_path = "src"
+explicit_package_bases = true

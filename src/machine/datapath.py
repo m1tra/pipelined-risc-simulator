@@ -1,6 +1,3 @@
-
-
-from isa import Instruction
 from machine.alu import AluOp, Flags, alu, u32
 from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, IEMux, MemSize, PCMuxSignals, RFWriteSignals
 
@@ -13,10 +10,7 @@ PORT_OUT = 0x84
 VECTOR = 0x04
 
 
-
-
 class RegisterFile:
-
     def __init__(self) -> None:
         self.regs: list[int] = [0] * 16
 
@@ -26,13 +20,12 @@ class RegisterFile:
     def write(self, n: int, val: int) -> None:
         if n != 0:
             self.regs[n] = u32(val)
-            
-    def rf_dump(self):
-        return self.regs
-            
-            
-class Memory:
 
+    def rf_dump(self) -> list[int]:
+        return self.regs
+
+
+class Memory:
     def __init__(
         self,
         size: int = MEM_SIZE,
@@ -50,7 +43,7 @@ class Memory:
 
         self.mem_read_data = 0
         self.mem_rdy = False
-        
+
         self.io_log: list[str] = []
 
     def _check_ram_address(self, addr: int) -> None:
@@ -102,12 +95,12 @@ class Memory:
             msg = f"Программа не помещается в память: {start:#x}..{end:#x}"
             raise ValueError(msg)
         self.memory[start:end] = data
-        
-    def mem_dump(self):
+
+    def mem_dump(self) -> list[int]:
         return self.memory
 
-class Datapath:
 
+class Datapath:
     def __init__(self, mem_size: int = MEM_SIZE) -> None:
         self.mem = Memory(mem_size)
         self.rf = RegisterFile()
@@ -116,36 +109,34 @@ class Datapath:
         self.ir = 0
         self.flags = Flags()
         self.ie = 1
-        
+
         self.rs1 = 0
         self.rs2 = 0
         self.imm = 0
         self.rd = 0
 
         self.pc4 = 0
-        
+
         self.rs1_val = 0
         self.rs2_val = 0
         self.rd_val = 0
-        
+
         self.alu_left = 0
         self.alu_right = 0
         self.alu_result = 0
-        
+
         self.mem_read_data = 0
-        
+
         self.addr_bus = 0
         self.rf_write_bus = 0
-        
+
         self.pc_bus = 0
-        
+
         self.ei_bus = 0
-    
 
     def begin_tick(self) -> None:
         self.mem.mem_rdy = False
         self.pc4 = u32(self.pc + 4)
-        
 
     def rs1_mux(self) -> None:
         self.rs1_val = self.rf.read(self.rs1)
@@ -154,43 +145,43 @@ class Datapath:
         self.rs2_val = self.rf.read(self.rs2)
 
     def left_alu_mux(self, sel_l_alu: AluLeftMux) -> None:
-        if (sel_l_alu == AluLeftMux.RS1_VAL):
+        if sel_l_alu == AluLeftMux.RS1_VAL:
             self.alu_left = self.rs1_val
-        elif (sel_l_alu == AluLeftMux.PC4):
+        elif sel_l_alu == AluLeftMux.PC4:
             self.alu_left = self.pc4
-    
+
     def right_alu_mux(self, sel_r_alu: AluRightMux) -> None:
-        if (sel_r_alu == AluRightMux.RS2_VAL):
+        if sel_r_alu == AluRightMux.RS2_VAL:
             self.alu_right = self.rs2_val
-        elif (sel_r_alu == AluRightMux.IMM):
+        elif sel_r_alu == AluRightMux.IMM:
             self.alu_right = self.imm
 
-    def alu_exec(self, operation: AluOp, ld_flags: bool) -> None:
+    def alu_exec(self, operation: AluOp, *, ld_flags: bool) -> None:
         result, flags = alu(operation, self.alu_left, self.alu_right)
         self.alu_result = result
         if ld_flags:
             self.flags = flags
-        
-    def addr_mux(self, sel_addr:AddrMuxSignals) -> None:
-        
-        if (sel_addr == AddrMuxSignals.ALU):
+
+    def addr_mux(self, sel_addr: AddrMuxSignals) -> None:
+
+        if sel_addr == AddrMuxSignals.ALU:
             self.addr_bus = self.alu_result
-        elif (sel_addr == AddrMuxSignals.PC):
+        elif sel_addr == AddrMuxSignals.PC:
             self.addr_bus = self.pc
-            
+
     def mem_read(self, inst_size: MemSize) -> None:
-        
+
         self.mem.read(self.addr_bus, inst_size)
-        
+
         self.mem_read_data = self.mem.mem_read_data
-        
+
     def mem_write(self, inst_size: MemSize) -> None:
-        
+
         self.mem.write(self.addr_bus, inst_size, self.rd_val)
-        
-    def write_rf_mux(self, rf_write: RFWriteSignals):
-        
-       match rf_write:
+
+    def write_rf_mux(self, rf_write: RFWriteSignals) -> None:
+
+        match rf_write:
             case RFWriteSignals.ALU:
                 self.rf_write_bus = self.alu_result
             case RFWriteSignals.PC4:
@@ -199,43 +190,37 @@ class Datapath:
                 self.rf_write_bus = self.mem_read_data
             case RFWriteSignals.PC:
                 self.rf_write_bus = self.pc
-        
-    
-    def write_rf(self):
+
+    def write_rf(self) -> None:
         # think 'bout rf_we also in mem
         self.rf.write(self.rd, self.rf_write_bus)
-    
-    def read_rf_rd(self):
 
-        
+    def read_rf_rd(self) -> None:
+
         self.rd_val = self.rf.read(self.rd)
-        
-    def ir_latch(self):
-    
+
+    def ir_latch(self) -> None:
+
         self.ir = self.mem_read_data
-        
 
     def pc_mux(self, sel_pc: PCMuxSignals) -> None:
         if sel_pc == PCMuxSignals.PC4:
             self.pc_bus = self.pc4
-            
+
         elif sel_pc == PCMuxSignals.ALU:
             self.pc_bus = self.alu_result
-                 
+
         elif sel_pc == PCMuxSignals.VECTOR:
             self.pc_bus = VECTOR
-            
-        
-            
-    def pc_latch(self):
+
+    def pc_latch(self) -> None:
         self.pc = self.pc_bus
 
-
-    def ei_mux(self, sel_ie: IEMux):
+    def ei_mux(self, sel_ie: IEMux) -> None:
         if sel_ie == IEMux.LOAD_0:
             self.ei_bus = 0
         else:
             self.ei_bus = 1
-            
-    def ei_latch(self):
+
+    def ei_latch(self) -> None:
         self.ie = self.ei_bus

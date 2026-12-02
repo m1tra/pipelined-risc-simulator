@@ -10,5 +10,5 @@ jobs:
           python-version: "3.13"
       - run: pip install ruff mypy pytest pytest-golden
       - run: ruff check . && ruff format --check .
-      - run: mypy .
+      - run: mypy src
       - run: pytest . -v

@@ -17,8 +17,8 @@ class AluOp(IntEnum):
     SLL = 0x07
     SRL = 0x08
     SRA = 0x09
-    PASS_A = 0x0A  # think: ret - PC <- ra 
-    PASS_B = 0x0B  # for jmp 
+    PASS_A = 0x0A  # think: ret - PC <- ra
+    PASS_B = 0x0B  # for jmp
 
 
 @dataclass
@@ -27,6 +27,7 @@ class Flags:
     N: bool = False
     V: bool = False
     C: bool = False
+
 
 def u32(x: int) -> int:
     return x & MASK32
@@ -42,7 +43,7 @@ def _set_zn(flags: Flags, res: int) -> None:
     flags.N = bool(res & SIGN_BIT)
 
 
-def alu(op: AluOp, a: int, b: int) -> tuple[int, Flags]:
+def alu(op: AluOp, a: int, b: int) -> tuple[int, Flags]:  # noqa: C901, PLR0912
     ua, ub = u32(a), u32(b)
     flags = Flags()
     res: int
@@ -102,6 +103,7 @@ def alu(op: AluOp, a: int, b: int) -> tuple[int, Flags]:
         _set_zn(flags, res)
 
     else:
-        raise ValueError(f"неизвестная операция: {op}")
+        msg = f"неизвестная операция: {op}"
+        raise ValueError(msg)
 
     return res, flags
