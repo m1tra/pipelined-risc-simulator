@@ -26,7 +26,6 @@ main:
     addi r13, r0, -1
     addi r2, r0, buffer
     addi r3, r0, 0
-
     wait_string:
     j wait_string
 

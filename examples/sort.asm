@@ -17,6 +17,30 @@
     
 .endm
 
+.macro print_array pointer, exit
+    addi r1, r0, pointer
+    lbu r2, [r1+0]
+    addi r1, r1, 1
+
+    print_array_loop:
+        beq r2, r0, exit
+        lbu r3, [r1+0]
+        addi r4, r0, 10
+        bltu r3, r4, print_array_digit
+        addi r5, r0, 49
+        sb r5, [r0+0x84]
+        addi r3, r3, -10
+    print_array_digit:
+        addi r3, r3, 48
+        sb r3, [r0+0x84]
+        addi r2, r2, -1
+        beq r2, r0, exit
+        addi r5, r0, 32
+        sb r5, [r0+0x84]
+        addi r1, r1, 1
+        j print_array_loop
+.endm
+
 .text
 j main
 j handler
@@ -27,17 +51,18 @@ main:
     addi r13, r0, -1
     addi r2, r0, buffer
     addi r3, r0, 0
+    ei
 
     wait_string:
     j wait_string
 
 is_in_end:
-    @print buffer, end_print_in
+    @print_array buffer, end_print_in
     end_print_in:
         @print devider, end_print_div
     end_print_div:
         call sort
-        @print buffer, end_print_sort
+        @print_array buffer, end_print_sort
     end_print_sort:
         halt
 

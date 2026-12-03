@@ -64,6 +64,7 @@ class ControlUnit:
         self.halted = False
         self.signals = Controls()
         self.compact_log: list[str] = []
+        self.log_with_states: list[str] = []
 
         self.intSchedule: list[tuple[int, int | str]] = []
 
@@ -136,7 +137,24 @@ class ControlUnit:
 
         self.signals = controls
         self.execute_controls(controls)
+        
+        registers = ", ".join(
+            f"r{i}={value:x}"
+            for i, value in enumerate(self.dp.rf.regs)
+            if value
+        ) or "-"
 
+        log_entry = (
+            f"TICK {self.tick:4d} STATE={self.state.name:<11} "
+            f"PC=0x{self.dp.pc:04x} IR=0x{self.dp.ir:08x} "
+            f"{mnemonic(self.dp.ir)} \n"
+            f"RF:{registers}"
+        )
+
+        # logger.debug("%s", log_entry)
+        
+        self.log_with_states.append(log_entry)
+        
         if self.state == State.FETCH:
             self.compact_log.append(f"t{self.tick:04d} PC=0x{self.dp.pc:04x} {mnemonic(self.dp.ir)}")
 

@@ -61,7 +61,8 @@ class Memory:
     def write_byte(self, addr: int, data: int) -> None:
         if addr == self.port_out:
             ch = data & BYTE_MASK
-            self.io_log.append(f"output '{ch if isinstance(ch, int) else chr(ch)}'")
+            display = chr(ch) if 32 <= ch < 127 else f"\\x{ch:02x}"
+            self.io_log.append(f"output {display!r}")
             self.output_port.append(ch)
             return
 
