@@ -1,6 +1,7 @@
 import logging
 
 import pytest
+from ruamel.yaml.scalarstring import LiteralScalarString
 
 from machine.machine import Machine
 from translate.translator import translate
@@ -23,4 +24,4 @@ def test_hello(golden, caplog) -> None:  # noqa: ANN001
     assert code == golden.out["out_code"]
     assert listing == golden.out["out_code_hex"]
     assert result.ticks == golden.out["out_ticks"]
-    assert result.log_with_states == golden.out["out_log"]
+    assert result.log_with_states_truncated == golden.out["out_log"]
