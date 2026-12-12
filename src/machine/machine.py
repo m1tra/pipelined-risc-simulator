@@ -1,8 +1,8 @@
 import logging
 from dataclasses import dataclass, field
 
-from machine.cu import ControlUnit
-from machine.datapath import Datapath
+from machine.multi.multi_cu import ControlUnit
+from machine.multi.multi_datapath import Datapath
 
 logger = logging.getLogger(__name__)
 

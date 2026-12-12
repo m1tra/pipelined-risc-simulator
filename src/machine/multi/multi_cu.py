@@ -4,7 +4,7 @@ from enum import Enum, auto
 from common import Opcode
 from isa import decode, mnemonic
 from machine.alu import AluOp, Flags
-from machine.datapath import Datapath
+from machine.multi.multi_datapath import Datapath
 from machine.signals import (
     AddrMuxSignals,
     AluLeftMux,
