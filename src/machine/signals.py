@@ -28,6 +28,8 @@ class PCMuxSignals(Enum):
     PC4 = auto()
     ALU = auto()
     VECTOR = auto()
+    #pipeline
+    TARGET = auto()
 
 
 class RFWriteSignals(Enum):
