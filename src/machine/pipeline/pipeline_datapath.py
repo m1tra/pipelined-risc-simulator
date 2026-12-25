@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from common import Opcode
 from machine.alu import AluOp, Flags, alu, u32
 
-from machine.pipeline.stages_dto import ExMem, IdEx, IfId, Latch, MemWb
+from machine.pipeline.stages_dto import ExMem, IdEx, IfId, MemWb
 from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, IEMux, MemSize, PCMuxSignals, RFWriteSignals
 
 
@@ -107,7 +107,7 @@ class Memory:
         return self.memory
     
     
-class Datapath:
+class PipelineDatapath:
     def __init__(self, mem_size: int = MEM_SIZE) -> None:
         self.mem = Memory(mem_size)
         self.rf = RegisterFile()

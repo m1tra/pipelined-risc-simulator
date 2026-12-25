@@ -289,13 +289,24 @@ class ControlUnit:
                 return Controls()
 
             case Opcode.EI:
-                return Controls(ld_ie=True, sel_ie=IEMux.LOAD_1)
+                return Controls(
+                    ld_ie=True, 
+                    sel_ie=IEMux.LOAD_1
+                )
 
             case Opcode.DI:
-                return Controls(ld_ie=True, sel_ie=IEMux.LOAD_0)
+                return Controls(
+                    ld_ie=True, 
+                    sel_ie=IEMux.LOAD_0
+                )
 
             case Opcode.IRET:
-                return Controls(ld_ie=True, sel_ie=IEMux.LOAD_1, sel_l_alu=AluLeftMux.RS1_VAL, operation=AluOp.PASS_A)
+                return Controls(
+                    ld_ie=True, 
+                    sel_ie=IEMux.LOAD_1, 
+                    sel_l_alu=AluLeftMux.RS1_VAL, 
+                    operation=AluOp.PASS_A
+                )
 
             case Opcode.HALT:
                 return Controls(halt=True)

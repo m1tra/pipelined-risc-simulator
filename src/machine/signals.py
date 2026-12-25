@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from enum import Enum, auto
 
+from common import Opcode
 from machine.alu import AluOp
 
 
@@ -74,5 +75,7 @@ class Controls:
     # pc
     ld_pc: bool = False
     sel_pc: PCMuxSignals | None = None
+
+    branch: Opcode | None = None
 
     halt: bool = False

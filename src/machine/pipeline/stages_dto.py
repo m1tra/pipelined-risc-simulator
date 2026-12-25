@@ -1,8 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from common import Opcode
-
-
+from machine.signals import Controls
 
 
 @dataclass
@@ -10,6 +9,7 @@ class IfId:
     ir: int = 0
     pc4: int = 0
     valid: bool = False
+
 
 @dataclass
 class IdEx:
@@ -23,7 +23,9 @@ class IdEx:
     imm: int = 0
     pc4: int = 0
     valid: bool = False
-    
+    controls: Controls = field(default_factory=Controls)
+
+
 @dataclass
 class ExMem:
     opcode: Opcode = Opcode.NOP
@@ -32,7 +34,9 @@ class ExMem:
     rd: int = 0
     pc4: int = 0
     valid: bool = False
-    
+    controls: Controls = field(default_factory=Controls)
+
+
 @dataclass
 class MemWb:
     opcode: Opcode = Opcode.NOP
@@ -41,3 +45,8 @@ class MemWb:
     rd: int = 0
     pc4: int = 0
     valid: bool = False
+    controls: Controls = field(default_factory=Controls)
+
+@dataclass
+class HazardSignals:
+    hold_if_id: bool = False
