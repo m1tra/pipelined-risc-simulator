@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 
 from machine.multi.multi_cu import ControlUnit
 from machine.multi.multi_datapath import Datapath
+from machine.pipeline.pipeline_cu import PipelineControlUnit
+from machine.pipeline.pipeline_datapath import PipelineDatapath
 
 logger = logging.getLogger(__name__)
 
@@ -19,10 +21,14 @@ class SimulationResult:
 
 
 class Machine:
-    def __init__(self) -> None:
-        self.dp = Datapath()
-        self.cu = ControlUnit(self.dp)
-
+    def __init__(self, *, pipeline: bool = False) -> None:
+        if pipeline:
+            self.dp = PipelineDatapath()
+            self.cu = PipelineControlUnit(self.dp)
+        else:
+            self.dp = Datapath()
+            self.cu = ControlUnit(self.dp)
+            
     def load_program(self, program: bytes, start: int = 0) -> None:
         self.dp.mem.load_bytes(program, start)
 

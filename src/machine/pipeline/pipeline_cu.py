@@ -5,7 +5,8 @@ from machine.alu import AluOp
 from machine.multi.multi_cu import ALU_MAP
 from machine.pipeline.hazard_unit import HazardUnit
 from machine.pipeline.pipeline_datapath import PipelineDatapath
-from machine.pipeline.stages_dto import ExMem, IdEx, IfId, MemWb
+from machine.pipeline.pipeline_logs import log_tick
+from machine.pipeline.stages_dto import ExMem, HazardSignals, IdEx, IfId, MemWb
 from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, Controls, IEMux, MemSize, PCMuxSignals, RFWriteSignals
 
 class PipelineControlUnit:
@@ -14,6 +15,9 @@ class PipelineControlUnit:
         self.tick = 0
         self.halted = False
         self.hazard_unit = HazardUnit(dp)
+        
+        self.compact_log: list[str] = []
+        self.log_with_states: list[str] = []
         
     def step(self):
         
@@ -26,7 +30,6 @@ class PipelineControlUnit:
         redirect = self.do_ex()
         self.do_id()
         
-        
         hazards = self.hazard_unit.get_signals(redirect)
         
         if hazards.fetch_enable:
@@ -34,6 +37,8 @@ class PipelineControlUnit:
             
         self.pc_control(redirect)
             
+        log_tick(self, hazards, redirect)
+        
         if not hazards.hold_pc:
             dp.pc_latch()
 
@@ -45,7 +50,6 @@ class PipelineControlUnit:
         dp.mem_wb_latch()
         
         self.tick += 1
-    
 
     def pc_control(self, redirect: PCMuxSignals | None) -> None:
         if redirect is not None:

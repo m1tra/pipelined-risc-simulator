@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from enum import Enum, auto
 
 from common import Opcode
 from machine.signals import Controls
@@ -54,3 +55,11 @@ class HazardSignals:
     flush_if_id: bool = False
     flush_id_ex: bool = False
     fetch_enable: bool = True
+    
+
+class HazardType(Enum):
+    NONE = auto()
+    RAW = auto()
+    STRUCTURAL = auto()
+    CONTROL = auto()
+    HALT = auto()
