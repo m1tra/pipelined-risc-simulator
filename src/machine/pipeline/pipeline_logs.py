@@ -26,7 +26,7 @@ def log_tick(
         if value
     ) or "-"
 
-    if_state = mnemonic(dp.if_id_next.ir) if dp.if_id_next.valid else "-"
+    if_state = f"0x{dp.if_id_next.ir:08x}" if dp.if_id_next.valid else "-"
     id_state = mnemonic(dp.if_id.ir) if dp.if_id.valid else "-"
     ex_state = dp.id_ex.opcode.name if dp.id_ex.valid else "-"
     mem_state = dp.ex_mem.opcode.name if dp.ex_mem.valid else "-"
@@ -52,7 +52,9 @@ def log_tick(
         f"MEM={mem_state:<6} | "
         f"WB={wb_state:<6} | "
         f"HAZARD={hazard:<10} | "
+        f"IRQ={int(cu.irq_pending)} | "
         f"IE={dp.ie} | "
+        f"IN_INT={int(cu.in_interrupt)} | "
         f"RF: {registers}"
     )
 

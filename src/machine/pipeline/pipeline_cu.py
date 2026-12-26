@@ -2,7 +2,7 @@
 from common import Opcode
 from isa import decode
 from machine.alu import AluOp
-from machine.multi.multi_cu import ALU_MAP
+from machine.multi.multi_cu import ALU_MAP, RETURN_REG
 from machine.pipeline.hazard_unit import HazardUnit
 from machine.pipeline.pipeline_datapath import PipelineDatapath
 from machine.pipeline.pipeline_logs import log_tick
@@ -19,18 +19,41 @@ class PipelineControlUnit:
         self.compact_log: list[str] = []
         self.log_with_states: list[str] = []
         
+        self.intSchedule: list[tuple[int, int | str]] = []
+        self.irq_pending: bool = False
+        self.in_interrupt: bool = False
+        
     def step(self):
         
         dp = self.dp
 
         dp.begin_tick()
+        
+        self.poll_interrupts()
+        
+        if self.irq_pending and dp.ie and self.pipeline_empty():
+            ctrl = Controls(
+                    irq=True,
+                    ld_ie=True,
+                    sel_ie=IEMux.LOAD_0,
+                    rf_req=True,
+                    rf_we=True,
+                    sel_write=RFWriteSignals.PC,
+                    ld_pc=True,
+                    sel_pc=PCMuxSignals.VECTOR,
+                )
+            self.do_int(ctrl)
+            self.tick += 1
+            return
+
+        irq_request = self.irq_pending and bool(dp.ie)
 
         self.do_wb()
         self.do_mem()
         redirect = self.do_ex()
         self.do_id()
         
-        hazards = self.hazard_unit.get_signals(redirect)
+        hazards = self.hazard_unit.get_signals(redirect,irq_request)
         
         if hazards.fetch_enable:
             self.do_if()
@@ -47,9 +70,36 @@ class PipelineControlUnit:
             
         dp.id_ex_latch(flush=hazards.flush_id_ex)
         dp.ex_mem_latch()
+        
+        if dp.mem_wb.valid and dp.mem_wb.controls.ld_ie:
+            dp.ei_latch()
+
         dp.mem_wb_latch()
+
         
         self.tick += 1
+        
+        
+    def pipeline_empty(self) -> bool:
+        dp = self.dp
+    
+        return not any((
+            dp.if_id.valid,
+            dp.id_ex.valid,
+            dp.ex_mem.valid,
+            dp.mem_wb.valid,
+        ))    
+    
+    def poll_interrupts(self) -> None:
+        dp = self.dp
+        while self.intSchedule and self.intSchedule[0][0] <= self.tick:
+            _, value = self.intSchedule.pop(0)
+            byte = value if isinstance(value, int) else ord(value)
+            dp.mem.input_port = byte & 0xFF
+            self.irq_pending = True
+            dp.mem.io_log.append(f"IRQ request {value!r}")
+        
+        
 
     def pc_control(self, redirect: PCMuxSignals | None) -> None:
         if redirect is not None:
@@ -57,6 +107,21 @@ class PipelineControlUnit:
         else:
             self.dp.pc_mux(PCMuxSignals.PC4)
     
+    def do_int(self, c: Controls) -> None:
+        if c.sel_ie is None or c.sel_write is None or c.sel_pc is None:
+            msg = "IRQ controls are missing required signals"
+            raise ValueError(msg)
+
+        dp = self.dp
+        dp.ei_mux(c.sel_ie)
+        dp.ei_latch()
+        dp.write_rf_mux(c.sel_write)
+        dp.rf_write(irq=c.irq)
+        dp.pc_mux(c.sel_pc)
+        dp.pc_latch()      
+    
+        self.irq_pending = False
+        self.in_interrupt = True
     
     def do_if(self): 
         dp = self.dp
@@ -177,9 +242,15 @@ class PipelineControlUnit:
         
         ctrl = mem_wb.controls
         
+        if mem_wb.opcode == Opcode.IRET:
+            self.in_interrupt = False
+        
         if ctrl.halt == True:
             self.halted = True    
         
+        if ctrl.ld_ie:
+            dp.ei_mux(ctrl.sel_ie)
+            
         if ctrl.sel_write is not None:
             dp.write_rf_mux(ctrl.sel_write)
             

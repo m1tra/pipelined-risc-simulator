@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from common import Opcode
 from machine.alu import AluOp, Flags, alu, u32
 
+from machine.multi.multi_cu import RETURN_REG
 from machine.pipeline.stages_dto import ExMem, IdEx, IfId, MemWb
 from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, IEMux, MemSize, PCMuxSignals, RFWriteSignals
 
@@ -141,6 +142,8 @@ class PipelineDatapath:
         self.rs2_val_bus = 0
         self.rd_val_bus = 0
         
+        self.ei_bus = 0
+        
         self.alu_flags_bus =  Flags()
         
     def begin_tick(self) -> None:
@@ -185,7 +188,6 @@ class PipelineDatapath:
             case (PCMuxSignals.TARGET):
                 self.pc_mux_to_pc_bus = self.id_ex.imm
     
-    
     def addr_mem_mux(self, sel_addr: AddrMuxSignals) -> None:
         match (sel_addr):
             case (AddrMuxSignals.ALU):
@@ -203,6 +205,8 @@ class PipelineDatapath:
                 self.write_mux_to_rf_bus = self.mem_wb.pc4
             case RFWriteSignals.MEM:
                 self.write_mux_to_rf_bus = self.mem_wb.mem
+            case RFWriteSignals.PC:
+                self.write_mux_to_rf_bus = self.pc
                 
                 
     def right_alu_mux(self, sel_r_alu: AluRightMux) -> None:
@@ -250,5 +254,15 @@ class PipelineDatapath:
         self.rs2_val_bus = self.rf.read(self.rs2_bus)
         self.rd_val_bus = self.rf.read(self.rd_bus)
 
-    def rf_write(self) -> None:
-        self.rf.write(self.mem_wb.rd, self.write_mux_to_rf_bus)
+    def rf_write(self, irq: bool = False) -> None:
+        rd = RETURN_REG if irq else self.mem_wb.rd
+        self.rf.write(rd, self.write_mux_to_rf_bus)
+        
+    def ei_mux(self, sel_ie: IEMux) -> None:
+        if sel_ie == IEMux.LOAD_0:
+            self.ei_bus = 0
+        else:
+            self.ei_bus = 1
+
+    def ei_latch(self) -> None:
+        self.ie = self.ei_bus

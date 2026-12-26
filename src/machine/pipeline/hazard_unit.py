@@ -7,8 +7,8 @@ class HazardUnit:
     def __init__(self, dp: PipelineDatapath):
         self.dp = dp
 
-    def get_signals(self, redirect):
-        
+    def get_signals(self, redirect, irq_request):
+    
         if self.control_hazard(redirect):
             return HazardSignals(
                 flush_if_id=True,
@@ -30,6 +30,14 @@ class HazardUnit:
                 flush_id_ex=True,
                 fetch_enable=False,
             )
+            
+        elif irq_request:
+            return HazardSignals(
+                hold_pc=True,
+                fetch_enable=False,
+                flush_if_id=True,
+            )
+
             
         elif self.structural_hazard():    
             return HazardSignals(
