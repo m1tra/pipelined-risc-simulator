@@ -162,6 +162,7 @@ in_source: |-
   result_buf: .space 64
 
 in_stdin: []
+
 out_code: !!binary |
   AAAAcIgAAFwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -173,6 +174,7 @@ out_code: !!binary |
   LQAA2DwBAJgtvAAAXBwClEH/D5gtAAAYObwAHEFwAoAvwAH4QyAAgC8AALw/AQD8LwAAPD0BAPwv
   nAEAXPwBlEH/D5gtAAAYORwCHEFwAoAv8AH4QyAAgC8AALw/AQD8LwAAPD0BAPwvzAEAXAAAAC0A
   ADw9cALALwAA/DgkAsBAhADAPAEA/C8IAgBc/w9ALAAAAPwAAAD8BzEqKDIrMyk=
+
 out_code_hex: |
   00000000 - 00 00 00 70 - di
   00000004 - 88 00 00 5c - j main
@@ -281,9 +283,24 @@ out_code_hex: |
   00000220 - 00 00 00 fc - halt
   00000224 - 00 00 00 fc - halt
   00000228 - 07 31 2a 28 32 2b 33 29 - string : .pstr '1*(2+3)'
+
 out_output: 1 2 3 + *
-out_ticks: 915
-out_log: |-
+
+performance:
+  multi:
+    ticks: 915
+    instructions: 218
+    cpi: 4.2
+  pipeline:
+    ticks: 429
+    instructions: 218
+    cpi: 1.97
+    raw_stalls: 110
+    structural_stalls: 25
+    control_hazards: 43
+  speedup: 2.13
+
+out_log_multi: |-
   TICK    0   STATE=FETCH           PC=0x0000   IR=0x70000000   di   RF:-
   TICK    1   STATE=DECODE          PC=0x0000   IR=0x70000000   di   RF:-
   TICK    2   STATE=EXECUTION       PC=0x0000   IR=0x70000000   di   RF:-
@@ -385,3 +402,106 @@ out_log: |-
   TICK  912   STATE=FETCH           PC=0x0224   IR=0xfc000000   halt   RF:r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
   TICK  913   STATE=DECODE          PC=0x0224   IR=0xfc000000   halt   RF:r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
   TICK  914   STATE=EXECUTION       PC=0x0224   IR=0xfc000000   halt   RF:r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+
+out_log_pipeline: |-
+  TICK    0 | PC=0x0000 | IF=0x70000000           | ID=-                    | EX=-      | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    1 | PC=0x0004 | IF=0x5c000088           | ID=di                   | EX=-      | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    2 | PC=0x0008 | IF=0x00000000           | ID=j 136                | EX=DI     | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    3 | PC=0x000c | IF=-                    | ID=(empty)              | EX=J      | MEM=DI     | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    4 | PC=0x0088 | IF=0x2c400228           | ID=-                    | EX=-      | MEM=J      | WB=DI     | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    5 | PC=0x008c | IF=0x38840000           | ID=addi r1, r0, 552     | EX=-      | MEM=-      | WB=J      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: -
+  TICK    6 | PC=0x0090 | IF=-                    | ID=lbu r2, [r1+0]       | EX=ADDI   | MEM=-      | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: -
+  TICK    7 | PC=0x0090 | IF=-                    | ID=lbu r2, [r1+0]       | EX=-      | MEM=ADDI   | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: -
+  TICK    8 | PC=0x0090 | IF=0x2c440001           | ID=lbu r2, [r1+0]       | EX=-      | MEM=-      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=228
+  TICK    9 | PC=0x0094 | IF=0x2d400230           | ID=addi r1, r1, 1       | EX=LBU    | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=228
+  TICK   10 | PC=0x0098 | IF=-                    | ID=addi r5, r0, 560     | EX=ADDI   | MEM=LBU    | WB=-      | HAZARD=STRUCTURAL | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=228
+  TICK   11 | PC=0x0098 | IF=0x2d800230           | ID=-                    | EX=ADDI   | MEM=ADDI   | WB=LBU    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=228, r2=7
+  TICK   12 | PC=0x009c | IF=0x2fc00270           | ID=addi r6, r0, 560     | EX=-      | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7
+  TICK   13 | PC=0x00a0 | IF=0x2f400000           | ID=addi r15, r0, 624    | EX=ADDI   | MEM=-      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230
+  TICK   14 | PC=0x00a4 | IF=0x2dc00028           | ID=addi r13, r0, 0      | EX=ADDI   | MEM=ADDI   | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230
+  TICK   15 | PC=0x00a8 | IF=0x2e000029           | ID=addi r7, r0, 40      | EX=ADDI   | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230
+  TICK   16 | PC=0x00ac | IF=0x2e40002b           | ID=addi r8, r0, 41      | EX=ADDI   | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230, r15=270
+  TICK   17 | PC=0x00b0 | IF=0x2e80002d           | ID=addi r9, r0, 43      | EX=ADDI   | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230, r15=270
+  TICK   18 | PC=0x00b4 | IF=0x2ec0002a           | ID=addi r10, r0, 45     | EX=ADDI   | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230, r7=28, r15=270
+  TICK   19 | PC=0x00b8 | IF=0x2f00002f           | ID=addi r11, r0, 42     | EX=ADDI   | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230, r7=28, r8=29, r15=270
+  TICK   20 | PC=0x00bc | IF=0x408001cc           | ID=addi r12, r0, 47     | EX=ADDI   | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230, r7=28, r8=29, r9=2b, r15=270
+  TICK   21 | PC=0x00c0 | IF=0x38c40000           | ID=beq r2, r0, 460      | EX=ADDI   | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r15=270
+  TICK   22 | PC=0x00c4 | IF=0x2c440001           | ID=lbu r3, [r1+0]       | EX=BEQ    | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r15=270
+  TICK   23 | PC=0x00c8 | IF=0x2c880fff           | ID=addi r1, r1, 1       | EX=LBU    | MEM=BEQ    | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   24 | PC=0x00cc | IF=-                    | ID=addi r2, r2, -1      | EX=ADDI   | MEM=LBU    | WB=BEQ    | HAZARD=STRUCTURAL | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   25 | PC=0x00cc | IF=0x2d000020           | ID=-                    | EX=ADDI   | MEM=ADDI   | WB=LBU    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=229, r2=7, r3=31, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   26 | PC=0x00d0 | IF=0x44d000dc           | ID=addi r4, r0, 32      | EX=-      | MEM=ADDI   | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=7, r3=31, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   27 | PC=0x00d4 | IF=-                    | ID=bne r3, r4, 220      | EX=ADDI   | MEM=-      | WB=ADDI   | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   28 | PC=0x00d4 | IF=-                    | ID=bne r3, r4, 220      | EX=-      | MEM=ADDI   | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   29 | PC=0x00d4 | IF=0x2f400000           | ID=bne r3, r4, 220      | EX=-      | MEM=-      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   30 | PC=0x00d8 | IF=-                    | ID=addi r13, r0, 0      | EX=BNE    | MEM=-      | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   31 | PC=0x00dc | IF=0x2d000030           | ID=-                    | EX=-      | MEM=BNE    | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   32 | PC=0x00e0 | IF=0x48d000ec           | ID=addi r4, r0, 48      | EX=-      | MEM=-      | WB=BNE    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   33 | PC=0x00e4 | IF=-                    | ID=blt r3, r4, 236      | EX=ADDI   | MEM=-      | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   34 | PC=0x00e4 | IF=-                    | ID=blt r3, r4, 236      | EX=-      | MEM=ADDI   | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   35 | PC=0x00e4 | IF=0x2d00003a           | ID=blt r3, r4, 236      | EX=-      | MEM=-      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=30, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   36 | PC=0x00e8 | IF=0x48d0010c           | ID=addi r4, r0, 58      | EX=BLT    | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=30, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   37 | PC=0x00ec | IF=-                    | ID=blt r3, r4, 268      | EX=ADDI   | MEM=BLT    | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=30, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   38 | PC=0x00ec | IF=-                    | ID=blt r3, r4, 268      | EX=-      | MEM=ADDI   | WB=BLT    | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=30, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   39 | PC=0x00ec | IF=0x2f400000           | ID=blt r3, r4, 268      | EX=-      | MEM=-      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=3a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   40 | PC=0x00f0 | IF=-                    | ID=addi r13, r0, 0      | EX=BLT    | MEM=-      | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=3a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   41 | PC=0x010c | IF=0x2d000001           | ID=-                    | EX=-      | MEM=BLT    | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=3a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   42 | PC=0x0110 | IF=0x43500128           | ID=addi r4, r0, 1       | EX=-      | MEM=-      | WB=BLT    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=3a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   43 | PC=0x0114 | IF=-                    | ID=beq r13, r4, 296     | EX=ADDI   | MEM=-      | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=3a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   44 | PC=0x0114 | IF=-                    | ID=beq r13, r4, 296     | EX=-      | MEM=ADDI   | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=3a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   45 | PC=0x0114 | IF=0x2d000270           | ID=beq r13, r4, 296     | EX=-      | MEM=-      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=1, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   46 | PC=0x0118 | IF=0x43d00128           | ID=addi r4, r0, 624     | EX=BEQ    | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=1, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   47 | PC=0x011c | IF=-                    | ID=beq r15, r4, 296     | EX=ADDI   | MEM=BEQ    | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=1, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   48 | PC=0x011c | IF=-                    | ID=beq r15, r4, 296     | EX=-      | MEM=ADDI   | WB=BEQ    | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=1, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  TICK   49 | PC=0x011c | IF=0x2d000020           | ID=beq r15, r4, 296     | EX=-      | MEM=-      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=22a, r2=6, r3=31, r4=270, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r15=270
+  --- [TRUNCATED] ---
+  TICK  379 | PC=0x0218 | IF=0x5c000208           | ID=addi r15, r15, 1     | EX=SB     | MEM=BEQ    | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=33, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=274
+  TICK  380 | PC=0x021c | IF=-                    | ID=j 520                | EX=ADDI   | MEM=SB     | WB=BEQ    | HAZARD=STRUCTURAL | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=33, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=274 | IO: output '3'
+  TICK  381 | PC=0x021c | IF=-                    | ID=-                    | EX=J      | MEM=ADDI   | WB=SB     | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=33, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=274
+  TICK  382 | PC=0x0208 | IF=0x38fc0000           | ID=-                    | EX=-      | MEM=J      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=33, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=275
+  TICK  383 | PC=0x020c | IF=0x40c00224           | ID=lbu r3, [r15+0]      | EX=-      | MEM=-      | WB=J      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=33, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=275
+  TICK  384 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=LBU    | MEM=-      | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=33, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=275
+  TICK  385 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=-      | MEM=LBU    | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=33, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=275
+  TICK  386 | PC=0x0210 | IF=0x3cc00084           | ID=beq r3, r0, 548      | EX=-      | MEM=-      | WB=LBU    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=275
+  TICK  387 | PC=0x0214 | IF=0x2ffc0001           | ID=sb r3, [r0+132]      | EX=BEQ    | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=275
+  TICK  388 | PC=0x0218 | IF=0x5c000208           | ID=addi r15, r15, 1     | EX=SB     | MEM=BEQ    | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=275
+  TICK  389 | PC=0x021c | IF=-                    | ID=j 520                | EX=ADDI   | MEM=SB     | WB=BEQ    | HAZARD=STRUCTURAL | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=275 | IO: output ' '
+  TICK  390 | PC=0x021c | IF=-                    | ID=-                    | EX=J      | MEM=ADDI   | WB=SB     | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=275
+  TICK  391 | PC=0x0208 | IF=0x38fc0000           | ID=-                    | EX=-      | MEM=J      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=276
+  TICK  392 | PC=0x020c | IF=0x40c00224           | ID=lbu r3, [r15+0]      | EX=-      | MEM=-      | WB=J      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=276
+  TICK  393 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=LBU    | MEM=-      | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=276
+  TICK  394 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=-      | MEM=LBU    | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=276
+  TICK  395 | PC=0x0210 | IF=0x3cc00084           | ID=beq r3, r0, 548      | EX=-      | MEM=-      | WB=LBU    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2b, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=276
+  TICK  396 | PC=0x0214 | IF=0x2ffc0001           | ID=sb r3, [r0+132]      | EX=BEQ    | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2b, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=276
+  TICK  397 | PC=0x0218 | IF=0x5c000208           | ID=addi r15, r15, 1     | EX=SB     | MEM=BEQ    | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2b, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=276
+  TICK  398 | PC=0x021c | IF=-                    | ID=j 520                | EX=ADDI   | MEM=SB     | WB=BEQ    | HAZARD=STRUCTURAL | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2b, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=276 | IO: output '+'
+  TICK  399 | PC=0x021c | IF=-                    | ID=-                    | EX=J      | MEM=ADDI   | WB=SB     | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2b, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=276
+  TICK  400 | PC=0x0208 | IF=0x38fc0000           | ID=-                    | EX=-      | MEM=J      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2b, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=277
+  TICK  401 | PC=0x020c | IF=0x40c00224           | ID=lbu r3, [r15+0]      | EX=-      | MEM=-      | WB=J      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2b, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=277
+  TICK  402 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=LBU    | MEM=-      | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2b, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=277
+  TICK  403 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=-      | MEM=LBU    | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2b, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=277
+  TICK  404 | PC=0x0210 | IF=0x3cc00084           | ID=beq r3, r0, 548      | EX=-      | MEM=-      | WB=LBU    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=277
+  TICK  405 | PC=0x0214 | IF=0x2ffc0001           | ID=sb r3, [r0+132]      | EX=BEQ    | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=277
+  TICK  406 | PC=0x0218 | IF=0x5c000208           | ID=addi r15, r15, 1     | EX=SB     | MEM=BEQ    | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=277
+  TICK  407 | PC=0x021c | IF=-                    | ID=j 520                | EX=ADDI   | MEM=SB     | WB=BEQ    | HAZARD=STRUCTURAL | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=277 | IO: output ' '
+  TICK  408 | PC=0x021c | IF=-                    | ID=-                    | EX=J      | MEM=ADDI   | WB=SB     | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=277
+  TICK  409 | PC=0x0208 | IF=0x38fc0000           | ID=-                    | EX=-      | MEM=J      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=278
+  TICK  410 | PC=0x020c | IF=0x40c00224           | ID=lbu r3, [r15+0]      | EX=-      | MEM=-      | WB=J      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=278
+  TICK  411 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=LBU    | MEM=-      | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=278
+  TICK  412 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=-      | MEM=LBU    | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=20, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=278
+  TICK  413 | PC=0x0210 | IF=0x3cc00084           | ID=beq r3, r0, 548      | EX=-      | MEM=-      | WB=LBU    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=278
+  TICK  414 | PC=0x0214 | IF=0x2ffc0001           | ID=sb r3, [r0+132]      | EX=BEQ    | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=278
+  TICK  415 | PC=0x0218 | IF=0x5c000208           | ID=addi r15, r15, 1     | EX=SB     | MEM=BEQ    | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=278
+  TICK  416 | PC=0x021c | IF=-                    | ID=j 520                | EX=ADDI   | MEM=SB     | WB=BEQ    | HAZARD=STRUCTURAL | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=278 | IO: output '*'
+  TICK  417 | PC=0x021c | IF=-                    | ID=-                    | EX=J      | MEM=ADDI   | WB=SB     | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=278
+  TICK  418 | PC=0x0208 | IF=0x38fc0000           | ID=-                    | EX=-      | MEM=J      | WB=ADDI   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  419 | PC=0x020c | IF=0x40c00224           | ID=lbu r3, [r15+0]      | EX=-      | MEM=-      | WB=J      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  420 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=LBU    | MEM=-      | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  421 | PC=0x0210 | IF=-                    | ID=beq r3, r0, 548      | EX=-      | MEM=LBU    | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r3=2a, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  422 | PC=0x0210 | IF=0x3cc00084           | ID=beq r3, r0, 548      | EX=-      | MEM=-      | WB=LBU    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  423 | PC=0x0214 | IF=-                    | ID=sb r3, [r0+132]      | EX=BEQ    | MEM=-      | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  424 | PC=0x0224 | IF=0xfc000000           | ID=-                    | EX=-      | MEM=BEQ    | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  425 | PC=0x0228 | IF=-                    | ID=halt                 | EX=-      | MEM=-      | WB=BEQ    | HAZARD=HALT       | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  426 | PC=0x0228 | IF=-                    | ID=-                    | EX=HALT   | MEM=-      | WB=-      | HAZARD=HALT       | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  427 | PC=0x0228 | IF=-                    | ID=-                    | EX=-      | MEM=HALT   | WB=-      | HAZARD=HALT       | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
+  TICK  428 | PC=0x0228 | IF=-                    | ID=-                    | EX=-      | MEM=-      | WB=HALT   | HAZARD=HALT       | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=230, r5=230, r6=230, r7=28, r8=29, r9=2b, r10=2d, r11=2a, r12=2f, r14=20, r15=279
