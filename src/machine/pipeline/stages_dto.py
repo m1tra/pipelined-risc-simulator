@@ -49,4 +49,8 @@ class MemWb:
 
 @dataclass
 class HazardSignals:
+    hold_pc: bool = False
     hold_if_id: bool = False
+    flush_if_id: bool = False
+    flush_id_ex: bool = False
+    fetch_enable: bool = True

@@ -13,7 +13,6 @@ class PipelineControlUnit:
         self.dp = dp
         self.tick = 0
         self.halted = False
-        self.halt_pending = False
         self.hazard_unit = HazardUnit(dp)
         
     def step(self):
@@ -22,17 +21,26 @@ class PipelineControlUnit:
 
         dp.begin_tick()
 
-        self.do_if()
-        self.do_id()
-        redirect = self.do_ex()
-        self.do_mem()
         self.do_wb()
+        self.do_mem()
+        redirect = self.do_ex()
+        self.do_id()
+        
+        
+        hazards = self.hazard_unit.get_signals(redirect)
+        
+        if hazards.fetch_enable:
+            self.do_if()
             
         self.pc_control(redirect)
+            
+        if not hazards.hold_pc:
+            dp.pc_latch()
 
-        dp.if_id_latch(hold=False, flush=False)
-        dp.id_ex_latch(flush=False)
-        dp.id_ex_latch()
+        if not hazards.hold_if_id:
+            dp.if_id_latch(hold=hazards.hold_if_id, flush=hazards.flush_if_id)
+            
+        dp.id_ex_latch(flush=hazards.flush_id_ex)
         dp.ex_mem_latch()
         dp.mem_wb_latch()
         
@@ -55,8 +63,6 @@ class PipelineControlUnit:
             ir=dp.mem_result_bus, 
             pc4=dp.pc4, 
             valid=True,
-            hold = False,
-            flush = False
         )
     
     def do_id(self):
@@ -69,10 +75,6 @@ class PipelineControlUnit:
         inst = decode(if_id.ir)
         
         ctrl = self.decode_controls(inst.opcode)
-        
-        if inst.opcode == Opcode.HALT:
-            self.halt_pending = True
-            
         
         dp.rs1_bus = inst.rs1
         dp.rs2_bus = inst.rs2
@@ -91,7 +93,7 @@ class PipelineControlUnit:
             rd_val=dp.rd_val_bus,
             imm=inst.imm,
             pc4=if_id.pc4,
-            valid = True
+            valid= True
         )
         
         
