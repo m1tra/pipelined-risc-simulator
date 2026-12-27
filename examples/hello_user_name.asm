@@ -25,7 +25,7 @@ j handler
 .org 0x88
 
 .data
-what_string:  .pstr 'What is your name?'
+what_string:  .pstr 'What is your name?\n'
 greet_string: .pstr 'Hello, '
 
 
@@ -47,12 +47,15 @@ wait_input:
     j wait_input
 
 end:
+    di
     @print greet_string, name_string
 
 name_string:
     @print user_name_buff, end_halt
 
 end_halt:
+    addi r4, r0, '!'
+    sb r4, [r0+0x84]
     halt
 
 
@@ -71,4 +74,4 @@ handler:
     iret
 
 .data
-user_name_buff: .byte 0x00
+user_name_buff: .space 256
