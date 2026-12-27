@@ -1,55 +1,42 @@
-import logging
-
 import pytest
-from ruamel.yaml.scalarstring import LiteralScalarString
 
 from machine.machine import Machine
-from translate.translator import translate
+from translate.translator import assemble, link, translate
 
 
 @pytest.mark.golden_test("golden/*.yaml")
-def test_hello(golden, caplog) -> None:  # noqa: ANN001
-    code, listing = translate(golden["in_source"], "hello.asm")
-    
+def test_program(golden) -> None:  # noqa: ANN001
+    source = golden["in_source"]
+    if isinstance(source, str):
+        code, listing = translate(source)
+    else:
+        modules = [assemble(text, name) for name, text in source.items()]
+        code, listing = link(modules)
+
     multi = Machine()
     pipeline = Machine(pipeline=True)
-    
+
     for machine in (multi, pipeline):
         machine.load_program(code)
-        machine.load_interrupt([
-            (tick, value) for tick, value in golden["in_stdin"]
-        ])
+        machine.load_interrupt([(tick, value) for tick, value in golden["in_stdin"]])
 
     m = multi.run()
     p = pipeline.run()
-    
+
     assert m.output == p.output
-    
-    m_count = sum(
-        "STATE=DECODE " in line
-        for line in m.log_with_states
-    )
-    
-    p_count = sum(
-        " | WB=" in line and " | WB=-" not in line
-        for line in p.log_with_states
-    )
+
+    m_count = sum("STATE=DECODE " in line for line in m.log_with_states)
+
+    p_count = sum(" | WB=" in line and " | WB=-" not in line for line in p.log_with_states)
 
     log = p.log_with_states
-    
-    raw_stalls = sum(
-        "HAZARD=RAW" in line for line in log
-    )
 
-    structural_stalls = sum(
-        "HAZARD=STRUCTURAL" in line and "IRQ=1 | IE=1" not in line
-        for line in log
-    )
+    raw_stalls = sum("HAZARD=RAW" in line for line in log)
 
-    control_hazards = sum(
-        "HAZARD=CONTROL" in line for line in log
-    )
-    
+    structural_stalls = sum("HAZARD=STRUCTURAL" in line and "IRQ=1 | IE=1" not in line for line in log)
+
+    control_hazards = sum("HAZARD=CONTROL" in line for line in log)
+
     performance = {
         "multi": {
             "ticks": m.ticks,
@@ -66,11 +53,10 @@ def test_hello(golden, caplog) -> None:  # noqa: ANN001
         },
         "speedup": round(m.ticks / p.ticks, 2),
     }
-    
+
     assert code == golden.out["out_code"]
     assert listing == golden.out["out_code_hex"]
     assert m.output == golden.out["out_output"]
     assert performance == golden.out["performance"]
     assert m.log_with_states_truncated == golden.out["out_log_multi"]
     assert p.log_with_states_truncated == golden.out["out_log_pipeline"]
-    

@@ -1,5 +1,6 @@
 # транслятор
 import copy
+from dataclasses import replace
 
 from common import Term
 from isa import convert_asm_inst_to_inst
@@ -353,24 +354,27 @@ class Translator:
         self.cells: list[Cell] = []
         self.labels: dict[str, tuple[str, int]] = {}
         self.base: dict[str, int] = {}
+        self.sizes = {".text": 0, ".data": 0}
+        self.exports: set[str] = set()
+        self.imports: dict[str, int | None] = {}
 
     def place(self, st: Statement, ptr: dict[str, int]) -> None:
         match st.body:
-            case Directive(name=".text"):
-                self.section = ".text"
-            case Directive(name=".data"):
-                self.section = ".data"
+            case Directive(name=".text" | ".data" as section):
+                self.section = section
+            case Directive(name=".global", args=[str() as name]):
+                self.exports.add(name)
+            case Directive(name=".extern", args=[str() as name]):
+                self.imports[name] = None
             case Directive(name=".org", args=[a]):
                 ptr[self.section] = self.resolve(a)
             case AsmInstruction():
                 self.cells.append(Cell(self.section, ptr[self.section], 4, None, st))
                 ptr[self.section] += 4
-            case Directive(name=".word", args=args):
-                self.cells.append(Cell(self.section, ptr[self.section], 4 * len(args), None, st))
-                ptr[self.section] += 4 * len(args)
-            case Directive(name=".byte", args=args):
-                self.cells.append(Cell(self.section, ptr[self.section], len(args), None, st))
-                ptr[self.section] += len(args)
+            case Directive(name=".word" | ".byte" as kind, args=args):
+                size = (4 if kind == ".word" else 1) * len(args)
+                self.cells.append(Cell(self.section, ptr[self.section], size, None, st))
+                ptr[self.section] += size
             case Directive(name=".pstr", args=[str() as s]):
                 self.cells.append(Cell(self.section, ptr[self.section], len(s) + 1, None, st))
                 ptr[self.section] += len(s) + 1
@@ -389,8 +393,9 @@ class Translator:
                 self.labels[st.label] = (self.section, ptr[self.section])
 
             self.place(st, ptr)
+            self.sizes[self.section] = max(self.sizes[self.section], ptr[self.section])
 
-        self.base = {".text": 0, ".data": (ptr[".text"] + 3) & ~3}
+        self.base = {".text": 0, ".data": (self.sizes[".text"] + 3) & ~3}
 
     def resolve(self, value: int | str) -> int:
         if isinstance(value, int):
@@ -403,6 +408,9 @@ class Translator:
         if value in self.labels:
             seg, off = self.labels[value]
             return self.base[seg] + off
+        address = self.imports.get(value)
+        if address is not None:
+            return address
         msg = f"неизвестный символ {value!r}"
         raise ValueError(msg)
 
@@ -410,7 +418,7 @@ class Translator:
         if isinstance(op, str):
             return self.resolve(op)
         if isinstance(op, Addr) and isinstance(op.offset, str):
-            op.offset = self.resolve(op.offset)
+            return replace(op, offset=self.resolve(op.offset))
         return op
 
     def walk2(self) -> None:
@@ -420,8 +428,8 @@ class Translator:
 
             match cell_body:
                 case AsmInstruction() as inst:
-                    inst.operands = [self.resolve_operand(o) for o in inst.operands]
-                    cell.blob = convert_asm_inst_to_inst(inst).to_bytes(4, "little")
+                    resolved = replace(inst, operands=[self.resolve_operand(o) for o in inst.operands])
+                    cell.blob = convert_asm_inst_to_inst(resolved).to_bytes(4, "little")
                 case Directive(name=".word", args=args):
                     cell.blob = b"".join(self.resolve(a).to_bytes(4, "little") for a in args)
                 case Directive(name=".byte", args=args):
@@ -459,13 +467,37 @@ class DumpFiles:
         return "\n".join(lines) + "\n"
 
 
-def translate(source: str, src_name: str = "source.asm") -> tuple[bytes, str]:
+def assemble(source: str, src_name: str = "source.asm") -> Translator:
     tokens = Lexer(source, src_name).get_tokens()
     preprocessor = Preprocessor()
     statements = preprocessor.run(Parser(tokens).parse())
     tr = Translator(statements, preprocessor.consts)
     tr.walk1()
-    tr.walk2()
-    files = DumpFiles(tr.cells, tr.base)
+    return tr
+
+
+def link(modules: list[Translator]) -> tuple[bytes, str]:
+
+    cursor = 0
+    for section in (".text", ".data"):
+        for module in modules:
+            cursor = (cursor + 3) & ~3
+            module.base[section] = cursor
+            cursor += module.sizes[section]
+
+    exports = {name: module.resolve(name) for module in modules for name in module.exports}
+    cells: list[Cell] = []
+    for module in modules:
+        for name in module.imports:
+            module.imports[name] = exports[name]
+
+        module.walk2()
+        cells.extend(replace(c, offset=module.base[c.segment] + c.offset) for c in module.cells)
+
+    files = DumpFiles(cells, {".text": 0, ".data": 0})
 
     return files.to_bin(), files.to_listing()
+
+
+def translate(source: str, src_name: str = "source.asm") -> tuple[bytes, str]:
+    return link([assemble(source, src_name)])

@@ -1,13 +1,13 @@
 import argparse
 from pathlib import Path
 
-from translate.translator import translate
+from translate.translator import assemble, link
 
 
 def main() -> None:
 
     parser = argparse.ArgumentParser(description="translator")
-    parser.add_argument("source", type=Path, help="source code")
+    parser.add_argument("sources", nargs="+", type=Path, help="source files in link order")
     parser.add_argument("target", type=Path, help="target")
     parser.add_argument(
         "--listing",
@@ -17,7 +17,8 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    code, listing = translate(args.source.read_text(encoding="utf-8"), str(args.source))
+    modules = [assemble(path.read_text(encoding="utf-8"), str(path)) for path in args.sources]
+    code, listing = link(modules)
 
     args.target.parent.mkdir(parents=True, exist_ok=True)
     args.target.write_bytes(code)
