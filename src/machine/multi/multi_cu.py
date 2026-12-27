@@ -1,4 +1,3 @@
-import logging
 from enum import Enum, auto
 
 from common import Opcode
@@ -15,8 +14,6 @@ from machine.signals import (
     PCMuxSignals,
     RFWriteSignals,
 )
-
-logger = logging.getLogger(__name__)
 
 ALU_MAP = {
     Opcode.ADD: AluOp.ADD,
@@ -63,10 +60,9 @@ class ControlUnit:
         self.state = State.FETCH
         self.halted = False
         self.signals = Controls()
-        
+
         self.compact_log: list[str] = []
         self.log_with_states: list[str] = []
-
 
         self.intSchedule: list[tuple[int, int | str]] = []
 
@@ -119,8 +115,6 @@ class ControlUnit:
 
         opcode: Opcode = inst.opcode
 
-        flags: Flags = self.dp.flags
-
         match self.state:
             case State.FETCH:
                 controls = self.fetch()
@@ -131,7 +125,7 @@ class ControlUnit:
             case State.MEMORY:
                 controls = self.memory(opcode)
             case State.BRANCH_TARGET:
-                controls = self.branch_target(opcode, flags)
+                controls = self.branch_target(opcode, self.dp.flags)
             case State.WRITEBACK:
                 controls = self.writeback(opcode)
             case _:
@@ -139,13 +133,9 @@ class ControlUnit:
 
         self.signals = controls
         self.execute_controls(controls)
-        
-        registers = ", ".join(
-            f"r{i}={value:x}"
-            for i, value in enumerate(self.dp.rf.regs)
-            if value
-        ) or "-"
-        
+
+        registers = ", ".join(f"r{i}={value:x}" for i, value in enumerate(self.dp.rf.regs) if value) or "-"
+
         log_entry = (
             f"TICK {self.tick:4d}   STATE={self.state.name:<13}   "
             f"PC=0x{self.dp.pc:04x}   IR=0x{self.dp.ir:08x}   "
@@ -153,11 +143,8 @@ class ControlUnit:
             f"RF:{registers}"
         )
 
-        # logger.debug("%s", log_entry)
-        
         self.log_with_states.append(log_entry)
 
-        
         if self.state == State.FETCH:
             self.compact_log.append(f"t{self.tick:04d} PC=0x{self.dp.pc:04x} {mnemonic(self.dp.ir)}")
 
@@ -289,24 +276,13 @@ class ControlUnit:
                 return Controls()
 
             case Opcode.EI:
-                return Controls(
-                    ld_ie=True, 
-                    sel_ie=IEMux.LOAD_1
-                )
+                return Controls(ld_ie=True, sel_ie=IEMux.LOAD_1)
 
             case Opcode.DI:
-                return Controls(
-                    ld_ie=True, 
-                    sel_ie=IEMux.LOAD_0
-                )
+                return Controls(ld_ie=True, sel_ie=IEMux.LOAD_0)
 
             case Opcode.IRET:
-                return Controls(
-                    ld_ie=True, 
-                    sel_ie=IEMux.LOAD_1, 
-                    sel_l_alu=AluLeftMux.RS1_VAL, 
-                    operation=AluOp.PASS_A
-                )
+                return Controls(ld_ie=True, sel_ie=IEMux.LOAD_1, sel_l_alu=AluLeftMux.RS1_VAL, operation=AluOp.PASS_A)
 
             case Opcode.HALT:
                 return Controls(halt=True)

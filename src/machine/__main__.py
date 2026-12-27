@@ -10,7 +10,7 @@ def main() -> None:
     parser.add_argument("binary", type=Path, help="code (.bin)")
     parser.add_argument("--log", type=Path, default=None, help="journal")
     parser.add_argument("--pipeline", action="store_true")
-    
+
     args = parser.parse_args()
 
     handlers: list[logging.Handler] = [logging.StreamHandler()]
@@ -24,7 +24,7 @@ def main() -> None:
     )
 
     m = Machine(pipeline=args.pipeline)
-    m.load_interrupt([(100, 2),(120,'S'),(180,'a')])
+    m.load_interrupt([(100, 2), (120, "S"), (180, "a")])
 
     m.load_program(args.binary.read_bytes())
     result = m.run()

@@ -29,7 +29,7 @@ class PCMuxSignals(Enum):
     PC4 = auto()
     ALU = auto()
     VECTOR = auto()
-    #pipeline
+    # pipeline
     TARGET = auto()
 
 

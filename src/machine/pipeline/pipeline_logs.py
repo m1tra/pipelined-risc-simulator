@@ -1,17 +1,17 @@
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 
 from isa import mnemonic
-from machine.pipeline.stages_dto import HazardSignals
-from machine.signals import PCMuxSignals
 
 if TYPE_CHECKING:
     from machine.pipeline.pipeline_cu import PipelineControlUnit
-
-import logging
+    from machine.pipeline.stages_dto import HazardSignals
+    from machine.signals import PCMuxSignals
 
 logger = logging.getLogger(__name__)
+
 
 def log_tick(
     cu: PipelineControlUnit,
@@ -20,11 +20,7 @@ def log_tick(
 ) -> None:
     dp = cu.dp
 
-    registers = ", ".join(
-        f"r{i}={value:x}"
-        for i, value in enumerate(dp.rf.regs)
-        if value
-    ) or "-"
+    registers = ", ".join(f"r{i}={value:x}" for i, value in enumerate(dp.rf.regs) if value) or "-"
 
     if_state = f"0x{dp.if_id_next.ir:08x}" if dp.if_id_next.valid else "-"
     id_state = mnemonic(dp.if_id.ir) if dp.if_id.valid else "-"
@@ -62,6 +58,6 @@ def log_tick(
         log_entry += f" | IO: {event}"
 
     dp.mem.io_log.clear()
-    
+
     cu.log_with_states.append(log_entry)
     logger.debug("%s", log_entry)

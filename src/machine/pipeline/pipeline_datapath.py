@@ -1,12 +1,8 @@
-from dataclasses import dataclass
-
 from common import Opcode
 from machine.alu import AluOp, Flags, alu, u32
-
 from machine.multi.multi_cu import RETURN_REG
 from machine.pipeline.stages_dto import ExMem, IdEx, IfId, MemWb
-from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, IEMux, MemSize, PCMuxSignals, RFWriteSignals
-
+from machine.signals import AddrMuxSignals, AluRightMux, IEMux, MemSize, PCMuxSignals, RFWriteSignals
 
 BYTE_MASK = 0xFF
 # TODO в config
@@ -68,7 +64,8 @@ class Memory:
     def write_byte(self, addr: int, data: int) -> None:
         if addr == self.port_out:
             ch = data & BYTE_MASK
-            display = chr(ch) if 32 <= ch < 127 else f"\\x{ch:02x}"
+            char = chr(ch)
+            display = char if char.isascii() and char.isprintable() else f"\\x{ch:02x}"
             self.io_log.append(f"output {display!r}")
             self.output_port.append(ch)
             return
@@ -106,34 +103,34 @@ class Memory:
 
     def mem_dump(self) -> list[int]:
         return self.memory
-    
-    
+
+
 class PipelineDatapath:
     def __init__(self, mem_size: int = MEM_SIZE) -> None:
         self.mem = Memory(mem_size)
         self.rf = RegisterFile()
         self.pc = 0
         self.ie = 1
-        
+
         self.pc4 = 0
-        
+
         self.if_id = IfId()
         self.id_ex = IdEx()
         self.ex_mem = ExMem()
         self.mem_wb = MemWb()
-        
+
         self.if_id_next = IfId()
         self.id_ex_next = IdEx()
         self.ex_mem_next = ExMem()
         self.mem_wb_next = MemWb()
-        
+
         self.pc_mux_to_pc_bus = 0
         self.addr_mux_to_mem_bus = 0
         self.write_mux_to_rf_bus = 0
         self.right_alu_mux_to_alu_bus = 0
         self.alu_result_bus = 0
         self.mem_result_bus = 0
-        
+
         self.rs1_bus = 0
         self.rs2_bus = 0
         self.rd_bus = 0
@@ -141,61 +138,59 @@ class PipelineDatapath:
         self.rs1_val_bus = 0
         self.rs2_val_bus = 0
         self.rd_val_bus = 0
-        
+
         self.ei_bus = 0
-        
-        self.alu_flags_bus =  Flags()
-        
+
+        self.alu_flags_bus = Flags()
+
     def begin_tick(self) -> None:
         self.mem.mem_rdy = False
         self.pc4 = u32(self.pc + 4)
-        
-        
+
     def alu_exec(self, operation: AluOp) -> None:
         result, flags = alu(operation, self.id_ex.rs1_val, self.right_alu_mux_to_alu_bus)
         self.alu_result_bus = result
         self.alu_flags_bus = flags
-        
-        
+
     def branch_cmp(self, br: Opcode) -> bool:
-        
+
         f = self.alu_flags_bus
-        
-        match (br):
+
+        match br:
             case Opcode.BEQ:
-                return f.Z
+                taken = f.Z
             case Opcode.BNE:
-                return not f.Z
+                taken = not f.Z
             case Opcode.BLT:
-                return f.N != f.V
+                taken = f.N != f.V
             case Opcode.BLTU:
-                return not f.C
+                taken = not f.C
             case Opcode.BGE:
-                return f.N == f.V
+                taken = f.N == f.V
             case Opcode.BGEU:
-                return f.C
+                taken = f.C
             case _:
-                return False
-        
+                taken = False
+        return taken
+
     def pc_mux(self, sel_pc: PCMuxSignals) -> None:
-        match (sel_pc):
-            case (PCMuxSignals.PC4):
+        match sel_pc:
+            case PCMuxSignals.PC4:
                 self.pc_mux_to_pc_bus = self.pc4
-            case (PCMuxSignals.ALU):
+            case PCMuxSignals.ALU:
                 self.pc_mux_to_pc_bus = self.alu_result_bus
-            case (PCMuxSignals.VECTOR):
+            case PCMuxSignals.VECTOR:
                 self.pc_mux_to_pc_bus = VECTOR
-            case (PCMuxSignals.TARGET):
+            case PCMuxSignals.TARGET:
                 self.pc_mux_to_pc_bus = self.id_ex.imm
-    
+
     def addr_mem_mux(self, sel_addr: AddrMuxSignals) -> None:
-        match (sel_addr):
-            case (AddrMuxSignals.ALU):
+        match sel_addr:
+            case AddrMuxSignals.ALU:
                 self.addr_mux_to_mem_bus = self.ex_mem.alu
-            case (AddrMuxSignals.PC):
+            case AddrMuxSignals.PC:
                 self.addr_mux_to_mem_bus = self.pc
-         
-                
+
     def write_rf_mux(self, sel_write: RFWriteSignals) -> None:
 
         match sel_write:
@@ -207,30 +202,28 @@ class PipelineDatapath:
                 self.write_mux_to_rf_bus = self.mem_wb.mem
             case RFWriteSignals.PC:
                 self.write_mux_to_rf_bus = self.pc
-                
-                
+
     def right_alu_mux(self, sel_r_alu: AluRightMux) -> None:
-        match (sel_r_alu):
-            case (AluRightMux.RS2_VAL):
+        match sel_r_alu:
+            case AluRightMux.RS2_VAL:
                 self.right_alu_mux_to_alu_bus = self.id_ex.rs2_val
-            case (AluRightMux.IMM):
+            case AluRightMux.IMM:
                 self.right_alu_mux_to_alu_bus = self.id_ex.imm
 
-        
-    def if_id_latch(self, *, hold:bool, flush:bool):
+    def if_id_latch(self, *, hold: bool, flush: bool) -> None:
         if flush:
             self.if_id = IfId()
         elif not hold:
             self.if_id = self.if_id_next
         self.if_id_next = IfId()
-        
-    def id_ex_latch(self, *, flush:bool):
+
+    def id_ex_latch(self, *, flush: bool) -> None:
         if flush:
             self.id_ex = IdEx()
         else:
             self.id_ex = self.id_ex_next
         self.id_ex_next = IdEx()
-        
+
     def ex_mem_latch(self) -> None:
         self.ex_mem = self.ex_mem_next
         self.ex_mem_next = ExMem()
@@ -238,26 +231,26 @@ class PipelineDatapath:
     def mem_wb_latch(self) -> None:
         self.mem_wb = self.mem_wb_next
         self.mem_wb_next = MemWb()
-        
+
     def pc_latch(self) -> None:
         self.pc = self.pc_mux_to_pc_bus
-    
+
     def mem_read(self, size: MemSize) -> None:
         self.mem.read(self.addr_mux_to_mem_bus, size)
         self.mem_result_bus = self.mem.mem_read_data
-        
+
     def mem_write(self, size: MemSize) -> None:
         self.mem.write(self.addr_mux_to_mem_bus, size, self.ex_mem.rd_val)
-    
+
     def rf_read(self) -> None:
         self.rs1_val_bus = self.rf.read(self.rs1_bus)
         self.rs2_val_bus = self.rf.read(self.rs2_bus)
         self.rd_val_bus = self.rf.read(self.rd_bus)
 
-    def rf_write(self, irq: bool = False) -> None:
+    def rf_write(self, *, irq: bool = False) -> None:
         rd = RETURN_REG if irq else self.mem_wb.rd
         self.rf.write(rd, self.write_mux_to_rf_bus)
-        
+
     def ei_mux(self, sel_ie: IEMux) -> None:
         if sel_ie == IEMux.LOAD_0:
             self.ei_bus = 0

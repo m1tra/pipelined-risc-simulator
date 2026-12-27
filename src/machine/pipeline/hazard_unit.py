@@ -1,63 +1,54 @@
 from machine.pipeline.pipeline_datapath import PipelineDatapath
 from machine.pipeline.stages_dto import HazardSignals
-from machine.signals import AluLeftMux, AluRightMux
+from machine.signals import AluLeftMux, AluRightMux, PCMuxSignals
 
 
 class HazardUnit:
-    def __init__(self, dp: PipelineDatapath):
+    def __init__(self, dp: PipelineDatapath) -> None:
         self.dp = dp
 
-    def get_signals(self, redirect, irq_request):
-    
+    def get_signals(self, redirect: PCMuxSignals | None, *, irq_request: bool) -> HazardSignals:
+
         if self.control_hazard(redirect):
             return HazardSignals(
                 flush_if_id=True,
                 flush_id_ex=True,
                 fetch_enable=False,
             )
-        
-        elif self.halt_pending():
-            return HazardSignals(
-                hold_pc=True,
-                flush_if_id=True,
-                fetch_enable=False
-            )
-                        
-        elif self.data_hazard():
+
+        if self.halt_pending():
+            return HazardSignals(hold_pc=True, flush_if_id=True, fetch_enable=False)
+
+        if self.data_hazard():
             return HazardSignals(
                 hold_pc=True,
                 hold_if_id=True,
                 flush_id_ex=True,
                 fetch_enable=False,
             )
-            
-        elif irq_request:
+
+        if irq_request:
             return HazardSignals(
                 hold_pc=True,
                 fetch_enable=False,
                 flush_if_id=True,
             )
 
-            
-        elif self.structural_hazard():    
-            return HazardSignals(
-                hold_pc=True,
-                flush_if_id=True,
-                fetch_enable=False
-            )
-        
+        if self.structural_hazard():
+            return HazardSignals(hold_pc=True, flush_if_id=True, fetch_enable=False)
+
         return HazardSignals()
 
     def data_hazard(self) -> bool:
         dp = self.dp
         inst = dp.id_ex_next
-        
+
         if not inst.valid:
             return False
-        
+
         ctrl = inst.controls
         sources = set()
-        
+
         if ctrl.sel_l_alu == AluLeftMux.RS1_VAL:
             sources.add(inst.rs1)
 
@@ -66,28 +57,22 @@ class HazardUnit:
 
         if ctrl.mem_we:
             sources.add(inst.rd)
-            
+
         for stage in (dp.id_ex, dp.ex_mem):
-            if (
-                stage.valid
-                and stage.controls.rf_we
-                and stage.rd != 0
-                and stage.rd in sources
-            ):
+            if stage.valid and stage.controls.rf_we and stage.rd != 0 and stage.rd in sources:
                 return True
-        
+
         return False
-        
-        
-    def control_hazard(self, redirect) -> bool:
+
+    def control_hazard(self, redirect: PCMuxSignals | None) -> bool:
         return redirect is not None
-        
+
     def structural_hazard(self) -> bool:
         dp = self.dp
 
         ex_mem = dp.ex_mem
         return ex_mem.valid and ex_mem.controls.mem_req
-        
+
     def halt_pending(self) -> bool:
         dp = self.dp
 

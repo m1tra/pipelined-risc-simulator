@@ -48,6 +48,7 @@ class MemWb:
     valid: bool = False
     controls: Controls = field(default_factory=Controls)
 
+
 @dataclass
 class HazardSignals:
     hold_pc: bool = False
@@ -55,7 +56,7 @@ class HazardSignals:
     flush_if_id: bool = False
     flush_id_ex: bool = False
     fetch_enable: bool = True
-    
+
 
 class HazardType(Enum):
     NONE = auto()

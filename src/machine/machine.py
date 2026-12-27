@@ -8,6 +8,8 @@ from machine.pipeline.pipeline_datapath import PipelineDatapath
 
 logger = logging.getLogger(__name__)
 
+LOG_EDGE_LINES = 50
+
 
 @dataclass
 class SimulationResult:
@@ -15,20 +17,22 @@ class SimulationResult:
     ticks: int
     log: list[str] = field(default_factory=list)
     log_with_states: list[str] = field(default_factory=list)
-    log_with_states_truncated: list[str] = field(default_factory=list)
+    log_with_states_truncated: str = ""
     regs: list[int] = field(default_factory=list)
     mem: list[int] = field(default_factory=list)
 
 
 class Machine:
     def __init__(self, *, pipeline: bool = False) -> None:
+        self.dp: PipelineDatapath | Datapath
+        self.cu: PipelineControlUnit | ControlUnit
         if pipeline:
             self.dp = PipelineDatapath()
             self.cu = PipelineControlUnit(self.dp)
         else:
             self.dp = Datapath()
             self.cu = ControlUnit(self.dp)
-            
+
     def load_program(self, program: bytes, start: int = 0) -> None:
         self.dp.mem.load_bytes(program, start)
 
@@ -46,20 +50,15 @@ class Machine:
 
         mem = self.dp.mem
         state_log = self.cu.log_with_states
-        truncated = (
-            state_log
-            if len(state_log) <= 100
-            else state_log[:50] + ["--- [TRUNCATED] ---"] + state_log[-50:]
-        )
+        if len(state_log) > 2 * LOG_EDGE_LINES:
+            state_log = [*state_log[:LOG_EDGE_LINES], "--- [TRUNCATED] ---", *state_log[-LOG_EDGE_LINES:]]
 
-        t_as_str = "\n".join(truncated)
-        
         result = SimulationResult(
             output="".join(chr(c) if isinstance(c, int) else c for c in mem.output_port),
             ticks=self.cu.tick,
             log=self.cu.compact_log,
             log_with_states=self.cu.log_with_states,
-            log_with_states_truncated=t_as_str,
+            log_with_states_truncated="\n".join(state_log),
             regs=self.dp.rf.regs.copy(),
             mem=mem.memory.copy(),
         )
