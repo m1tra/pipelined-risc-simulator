@@ -27,9 +27,18 @@
         lbu r3, [r1+0]
         addi r4, r0, 10
         bltu r3, r4, print_array_digit
-        addi r5, r0, 49
+        div r5, r3, r4
+        mul r6, r5, r4
+        sub r3, r3, r6
+        bltu r5, r4, print_array_tens
+        div r6, r5, r4
+        addi r7, r6, 48
+        sb r7, [r0+0x84]
+        mul r6, r6, r4
+        sub r5, r5, r6
+    print_array_tens:
+        addi r5, r5, 48
         sb r5, [r0+0x84]
-        addi r3, r3, -10
     print_array_digit:
         addi r3, r3, 48
         sb r3, [r0+0x84]
@@ -54,9 +63,10 @@ main:
     ei
 
     wait_string:
-    j wait_string
+    bne r1, r3, wait_string
 
 is_in_end:
+    di
     @print_array buffer, end_print_in
     end_print_in:
         @print devider, end_print_div
@@ -71,7 +81,6 @@ handler:
     lbu r4, [r0+0x80]
     sb r4, [r2+0]
     addi r3, r3, 1
-    beq r1, r3, is_in_end
     addi r2, r2, 1
     iret
     is_len:
@@ -83,7 +92,7 @@ handler:
 
 .data 
 devider: .pstr '->'
-buffer: .byte 0x00
+buffer: .space 256
 
 
 
@@ -92,6 +101,7 @@ sort:
 addi r1, r0, 0
 addi r2, r0, 0
 lbu r3,[r0+buffer] ; len
+beq r3, r0, end_loop1
 addi r13, r3, -1 ; len-1
 addi r9, r0, 0
 

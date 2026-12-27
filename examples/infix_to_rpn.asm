@@ -1,8 +1,22 @@
 .text
-di
-j main
+j wait_input
+j handler
 
 .org 0x88
+handler:
+    lbu  r4, [r0+0x80]
+    sb   r4, [r3+string]
+    bne  r3, r0, received
+    addi r1, r4, 1 ; length including the length byte
+received:
+    addi r3, r3, 1
+    iret
+
+wait_input:
+    beq  r3, r0, wait_input
+    bne  r3, r1, wait_input
+    di
+
 main:
     addi r1, r0, string
     lbu  r2, [r1+0] ; len string
@@ -137,13 +151,12 @@ emit_stack_operator:
     j print_ops
 
 end_parse:
-    addi r4, r0, 0
-    sb   r4, [r15+0]
+    add  r4, r0, r15 ; end of result
     addi r15, r0, result_buf
 
 print_output:
+    beq  r15, r4, end
     lbu  r3, [r15+0]
-    beq  r3, r0, end
     sb   r3, [r0+0x84]
     addi r15, r15, 1
     j print_output
@@ -156,6 +169,6 @@ end:
     halt
 
 .data
-string:     .pstr '1*(2+3)'
-stack_buf:  .space 64
-result_buf: .space 64
+string:     .space 256
+stack_buf:  .space 255
+result_buf: .space 510
