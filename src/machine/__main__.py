@@ -6,11 +6,11 @@ from ruamel.yaml import YAML
 
 from machine.machine import Machine
 
+
 def read_schedule(path: Path) -> list[tuple[int, int | str]]:
     yaml = YAML(typ="safe")
     data = yaml.load(path)
     return [(tick, value) for tick, value in data["in_stdin"]]
-
 
 
 def main() -> None:
