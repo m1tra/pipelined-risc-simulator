@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 
 LOG_EDGE_LINES = 50
 
+# def truncated():
 
 @dataclass
 class SimulationResult:

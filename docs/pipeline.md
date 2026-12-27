@@ -1,5 +1,0 @@
-## Hazards
-
-### Data Hazard
-
-#### RAW

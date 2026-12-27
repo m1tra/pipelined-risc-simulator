@@ -2,7 +2,15 @@ import argparse
 import logging
 from pathlib import Path
 
+from ruamel.yaml import YAML
+
 from machine.machine import Machine
+
+def read_schedule(path: Path) -> list[tuple[int, int | str]]:
+    yaml = YAML(typ="safe")
+    data = yaml.load(path)
+    return [(tick, value) for tick, value in data["in_stdin"]]
+
 
 
 def main() -> None:
@@ -10,6 +18,7 @@ def main() -> None:
     parser.add_argument("binary", type=Path, help="code (.bin)")
     parser.add_argument("--log", type=Path, default=None, help="journal")
     parser.add_argument("--pipeline", action="store_true")
+    parser.add_argument("--input", type=Path, help="interrupt schedule")
 
     args = parser.parse_args()
 
@@ -24,7 +33,9 @@ def main() -> None:
     )
 
     m = Machine(pipeline=args.pipeline)
-    m.load_interrupt([(100, 2), (120, "S"), (180, "a")])
+
+    if args.input is not None:
+        m.load_interrupt(read_schedule(args.input))
 
     m.load_program(args.binary.read_bytes())
     result = m.run()
