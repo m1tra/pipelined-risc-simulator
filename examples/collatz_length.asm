@@ -6,14 +6,12 @@ j handler
 .org 0x88 
 
 handler:
-lw r13,[r0+0x80]
+lbu r13,[r0+0x80]
 sw r13,[r0+val]
+iret
 
 main:
-addi r13, r0, 0
-wait:
-beq r13, r0, find_length 
-j wait
+beq r13, r0, main
 
 find_length:
 
@@ -32,7 +30,7 @@ get_len:
     call is_odd
     j get_len
 end:
-    sw r1, [r0+0x84]
+    sb r1, [r0+0x84]
     halt
 
 is_even:
@@ -49,4 +47,5 @@ is_odd:
     sw r2, [r0+val]
     ret
 
-val: .word  0x56
+.data
+val: .word 0
