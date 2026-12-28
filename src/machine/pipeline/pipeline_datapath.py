@@ -5,8 +5,6 @@ from machine.pipeline.stages_dto import ExMem, IdEx, IfId, MemWb
 from machine.signals import AddrMuxSignals, AluRightMux, IEMux, MemSize, PCMuxSignals, RFWriteSignals
 
 BYTE_MASK = 0xFF
-# TODO в config
-
 MEM_SIZE = 4096
 PORT_IN = 0x80
 PORT_OUT = 0x84
@@ -23,9 +21,6 @@ class RegisterFile:
     def write(self, n: int, val: int) -> None:
         if n != 0:
             self.regs[n] = u32(val)
-
-    def rf_dump(self) -> list[int]:
-        return self.regs
 
 
 class Memory:
@@ -101,9 +96,6 @@ class Memory:
             msg = f"Программа не помещается в память: {start:#x}..{end:#x}"
             raise ValueError(msg)
         self.memory[start:end] = data
-
-    def mem_dump(self) -> list[int]:
-        return self.memory
 
 
 class PipelineDatapath:

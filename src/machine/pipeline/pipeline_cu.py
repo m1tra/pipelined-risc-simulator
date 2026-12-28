@@ -76,8 +76,7 @@ class PipelineControlUnit:
         if not hazards.hold_pc:
             dp.pc_latch()
 
-        if not hazards.hold_if_id:
-            dp.if_id_latch(hold=hazards.hold_if_id, flush=hazards.flush_if_id)
+        dp.if_id_latch(hold=hazards.hold_if_id, flush=hazards.flush_if_id)
 
         dp.id_ex_latch(flush=hazards.flush_id_ex)
         dp.ex_mem_latch()

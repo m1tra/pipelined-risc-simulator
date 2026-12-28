@@ -1,5 +1,3 @@
-; TODO прокинуть в другой файл этот макрос для демонстрации импортов
-
 .macro print pointer, exit
     addi r1, r0, pointer ; what_pointer
     addi r13, r0, -1 ; error

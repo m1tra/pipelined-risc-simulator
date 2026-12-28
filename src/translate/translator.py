@@ -1,9 +1,8 @@
-# транслятор
 import copy
 from dataclasses import replace
 
 from common import Term
-from isa import convert_asm_inst_to_inst
+from isa import encode
 from translate.lexer import REGISTERS, Lexer
 from translate.token_types import Token, TokenType
 from translate.translator_dto import (
@@ -50,18 +49,6 @@ def token_value(tok: Token) -> int | str:
     if tok.token == TokenType.STRING:
         return decode_quoted(tok.text)
     return tok.text
-
-
-MACRO_DIRECTIVE = {
-    ".macro",
-    ".endm",
-}
-
-CONDITION_DIRECTIVE = {
-    ".if",
-    ".else",
-    ".endif",
-}
 
 
 class Parser:
@@ -301,13 +288,6 @@ class Preprocessor:
         elif isinstance(body, (MacroCall, Directive)):
             body.args = [args.get(a, a) if isinstance(a, str) else a for a in body.args]
 
-        elif isinstance(body, Conditional):
-            if isinstance(body.condition, str) and body.condition in args:
-                body.condition = args[body.condition]
-
-            for s in body.then_body + (body.else_body or []):
-                self.substitute_statement(s, args, local_labels, suffix)
-
     def expand_macro(self, call: MacroCall, definition: MacroDef, counter: int) -> list[Statement]:
         if len(call.args) != len(definition.params):
             msg = f"макрос {call.name}: ожидается {len(definition.params)} аргументов, получено {len(call.args)}"
@@ -429,7 +409,7 @@ class Translator:
             match cell_body:
                 case AsmInstruction() as inst:
                     resolved = replace(inst, operands=[self.resolve_operand(o) for o in inst.operands])
-                    cell.blob = convert_asm_inst_to_inst(resolved).to_bytes(4, "little")
+                    cell.blob = encode(resolved).to_bytes(4, "little")
                 case Directive(name=".word", args=args):
                     cell.blob = b"".join(self.resolve(a).to_bytes(4, "little") for a in args)
                 case Directive(name=".byte", args=args):
@@ -442,28 +422,22 @@ class Translator:
 
 
 class DumpFiles:
-    def __init__(self, cells: list[Cell], base: dict[str, int]) -> None:
+    def __init__(self, cells: list[Cell]) -> None:
         self.cells = cells
-        self.base = base
-
-    def addr_of(self, cell: Cell) -> int:
-        return self.base[cell.segment] + cell.offset
 
     def to_bin(self) -> bytes:
-        size = max((self.addr_of(c) + c.size for c in self.cells), default=0)
+        size = max((c.offset + c.size for c in self.cells), default=0)
         image = bytearray(size)
         for cell in self.cells:
-            addr = self.addr_of(cell)
             blob = cell.blob or b""
-            image[addr : addr + cell.size] = blob
+            image[cell.offset : cell.offset + cell.size] = blob
         return bytes(image)
 
     def to_listing(self) -> str:
         lines = []
         for cell in self.cells:
-            addr = self.addr_of(cell)
             hexs = cell.blob.hex(" ") if cell.blob else ""
-            lines.append(f"{addr:08x} - {hexs} - {cell.statement.term.text}")
+            lines.append(f"{cell.offset:08x} - {hexs} - {cell.statement.term.text}")
         return "\n".join(lines) + "\n"
 
 
@@ -494,7 +468,7 @@ def link(modules: list[Translator]) -> tuple[bytes, str]:
         module.walk2()
         cells.extend(replace(c, offset=module.base[c.segment] + c.offset) for c in module.cells)
 
-    files = DumpFiles(cells, {".text": 0, ".data": 0})
+    files = DumpFiles(cells)
 
     return files.to_bin(), files.to_listing()
 

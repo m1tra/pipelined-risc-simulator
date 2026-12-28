@@ -19,13 +19,9 @@ DIRECTIVES = {
     ".endif",
 }
 
-MACRO_DERICTIVES = {
-    "",
-}
-
 REGISTERS = {**{f"r{i}": i for i in range(16)}, "sp": 14, "ra": 15}
 
-MNEMONICS = {str(op) for op in Opcode} | {"li", "la", "mv"}
+MNEMONICS = {str(op) for op in Opcode}
 
 PUNCT = {
     ":": TokenType.COLON,
@@ -43,7 +39,6 @@ STOP = set(" \t;'\"") | set(PUNCT)
 class Lexer:
     def __init__(self, source: str, file: str) -> None:
         self.file = file
-        self.source = source
         self.line_index = 0
         self.lines = source.splitlines()
         self.tokens: list[Token] = []

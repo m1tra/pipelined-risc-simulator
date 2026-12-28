@@ -21,10 +21,7 @@ class TokenType(StrEnum):
     MINUS = "MINUS"
     AT = "AT"
 
-    MACRO = "AT" + "IDENT"
-
     NEWLINE = "NEWLINE"
-    EOF = "EOF"
 
 
 @dataclass

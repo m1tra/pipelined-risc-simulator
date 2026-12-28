@@ -2,8 +2,6 @@ from machine.alu import AluOp, Flags, alu, u32
 from machine.signals import AddrMuxSignals, AluLeftMux, AluRightMux, IEMux, MemSize, PCMuxSignals, RFWriteSignals
 
 BYTE_MASK = 0xFF
-# TODO в config
-
 MEM_SIZE = 4096
 PORT_IN = 0x80
 PORT_OUT = 0x84
@@ -20,9 +18,6 @@ class RegisterFile:
     def write(self, n: int, val: int) -> None:
         if n != 0:
             self.regs[n] = u32(val)
-
-    def rf_dump(self) -> list[int]:
-        return self.regs
 
 
 class Memory:
@@ -98,9 +93,6 @@ class Memory:
             msg = f"Программа не помещается в память: {start:#x}..{end:#x}"
             raise ValueError(msg)
         self.memory[start:end] = data
-
-    def mem_dump(self) -> list[int]:
-        return self.memory
 
 
 class Datapath:
@@ -195,7 +187,6 @@ class Datapath:
                 self.rf_write_bus = self.pc
 
     def write_rf(self) -> None:
-        # think 'bout rf_we also in mem
         self.rf.write(self.rd, self.rf_write_bus)
 
     def read_rf_rd(self) -> None:

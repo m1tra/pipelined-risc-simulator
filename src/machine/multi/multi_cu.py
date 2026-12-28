@@ -40,7 +40,6 @@ BRANCHES = {
 
 LOAD_OPS = {Opcode.LW, Opcode.LBU}
 STORE_OPS = {Opcode.SW, Opcode.SB}
-INTERRUPT_OPS = {Opcode.EI, Opcode.DI, Opcode.IRET}
 
 RETURN_REG = 14
 
@@ -60,7 +59,6 @@ class ControlUnit:
         self.tick = 0
         self.state = State.FETCH
         self.halted = False
-        self.signals = Controls()
 
         self.compact_log: list[str] = []
         self.trace = Trace()
@@ -134,7 +132,6 @@ class ControlUnit:
             case _:
                 raise AssertionError(self.state)
 
-        self.signals = controls
         self.execute_controls(controls)
 
         if self.state == State.WRITEBACK and opcode == Opcode.IRET:
@@ -232,7 +229,7 @@ class ControlUnit:
                     operation=alu_op, sel_r_alu=AluRightMux.IMM, sel_l_alu=AluLeftMux.RS1_VAL, ld_flags=True
                 )
             case Opcode.LUI:
-                alu_op = AluOp.PASS_A
+                alu_op = AluOp.PASS_B
                 return Controls(
                     operation=alu_op,
                     sel_r_alu=AluRightMux.IMM,
@@ -256,7 +253,6 @@ class ControlUnit:
                 )
 
             case Opcode.BEQ | Opcode.BNE | Opcode.BLT | Opcode.BGE | Opcode.BLTU | Opcode.BGEU:
-                # jump b_t
                 alu_op = ALU_MAP[Opcode.SUB]
                 return Controls(
                     operation=alu_op, sel_r_alu=AluRightMux.RS2_VAL, sel_l_alu=AluLeftMux.RS1_VAL, ld_flags=True

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from common import Opcode
-from translate.translator_dto import Addr, AsmInstruction, Cell, Operand
+from translate.translator_dto import Addr, AsmInstruction, Operand
 
 OP_SHIFT = 26
 RD_SHIFT = 22
@@ -128,12 +128,6 @@ def sign_extend(word: int, size: int) -> int:
     return (word ^ sign_pos) - sign_pos
 
 
-def convert_asm_inst_to_inst(inst: AsmInstruction) -> int:
-    if isinstance(inst.op, str):
-        inst.op = Opcode[inst.op.upper()]
-    return encode(inst)
-
-
 def _imm(value: Operand, what: str) -> int:
     if not isinstance(value, int):
         msg = f"неразрешённый или неверный операнд {value!r} в поле {what}"
@@ -184,9 +178,9 @@ def decode(word: int) -> Instruction:  # noqa: PLR0911
     op = Opcode((word >> OP_SHIFT) & OP_MASK)
     fmt = OPCODE_FORMAT.get(op)
 
-    rd = (word >> RD_SHIFT) & 0xF
-    rs1 = (word >> RS1_SHIFT) & 0xF
-    rs2 = (word >> RS2_SHIFT) & 0xF
+    rd = (word >> RD_SHIFT) & REG_MASK
+    rs1 = (word >> RS1_SHIFT) & REG_MASK
+    rs2 = (word >> RS2_SHIFT) & REG_MASK
 
     match fmt:
         case Format.A:
@@ -210,27 +204,6 @@ def decode(word: int) -> Instruction:  # noqa: PLR0911
         case _:
             msg = f"неизвестный опкод {op}"
             raise ValueError(msg)
-
-
-def to_bytes(words: list[int]) -> bytes:
-    buf = bytearray()
-    for word in words:
-        buf.extend(word.to_bytes(4, "little"))
-
-    return bytes(buf)
-
-
-def get_listing(cells: list[Cell], base: dict[str, int]) -> str:
-    lines = []
-    for cell in cells:
-        addr = base[cell.segment] + cell.offset
-        hexs = cell.blob.hex(" ") if cell.blob else ""
-        lines.append(f"{addr:08x} - {hexs} - {cell.statement.term.text}")
-    return "\n".join(lines) + "\n"
-
-
-def from_bytes(data: bytes) -> list[int]:
-    return [int.from_bytes(data[i : i + 4], "little") for i in range(0, len(data), 4)]
 
 
 def mnemonic(word: int) -> str:  # noqa: C901, PLR0911
