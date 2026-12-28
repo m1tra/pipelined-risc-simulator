@@ -14,6 +14,7 @@ from machine.signals import (
     PCMuxSignals,
     RFWriteSignals,
 )
+from machine.trace import Trace
 
 ALU_MAP = {
     Opcode.ADD: AluOp.ADD,
@@ -62,13 +63,21 @@ class ControlUnit:
         self.signals = Controls()
 
         self.compact_log: list[str] = []
-        self.log_with_states: list[str] = []
+        self.trace = Trace()
 
         self.intSchedule: list[tuple[int, int | str]] = []
 
         self.irq_pending: bool = False
 
-        self.in_interupt: bool = False  # for journal
+        self.in_interrupt = False
+
+    def poll_interrupts(self) -> None:
+        while self.intSchedule and self.intSchedule[0][0] <= self.tick:
+            _, ch = self.intSchedule.pop(0)
+            self.irq_pending = True
+            self.dp.mem.input_port = ch if isinstance(ch, int) else ord(ch)
+
+            self.dp.mem.io_log.append(f"IRQ request {ch!r}")
 
     # много путей выполнения, много ветвлений
     def step(self) -> None:  # noqa: C901, PLR0912
@@ -76,12 +85,7 @@ class ControlUnit:
             msg = "Процессор остановлен"
             raise StopIteration(msg)
 
-        while self.intSchedule and self.intSchedule[0][0] <= self.tick:
-            _, ch = self.intSchedule.pop(0)
-            self.irq_pending = True
-            self.dp.mem.input_port = ch if isinstance(ch, int) else ord(ch)
-
-            self.compact_log.append(f"t{self.tick:04d} IRQ request (input {ch!r})")
+        self.poll_interrupts()
 
         if self.state == State.FETCH and self.irq_pending and self.dp.ie:
             self.execute_controls(
@@ -99,8 +103,7 @@ class ControlUnit:
 
             self.irq_pending = False
             self.in_interrupt = True
-            self.compact_log.append(f"t{self.tick:04d} IRQ enter handler")
-
+            self.log_tick(irq_enter=True)
             self.tick += 1
             return
 
@@ -134,29 +137,33 @@ class ControlUnit:
         self.signals = controls
         self.execute_controls(controls)
 
-        registers = ", ".join(f"r{i}={value:x}" for i, value in enumerate(self.dp.rf.regs) if value) or "-"
-
-        log_entry = (
-            f"TICK {self.tick:4d}   STATE={self.state.name:<13}   "
-            f"PC=0x{self.dp.pc:04x}   IR=0x{self.dp.ir:08x}   "
-            f"{mnemonic(self.dp.ir)}   "
-            f"RF:{registers}"
-        )
-
-        self.log_with_states.append(log_entry)
+        if self.state == State.WRITEBACK and opcode == Opcode.IRET:
+            self.in_interrupt = False
 
         if self.state == State.FETCH:
             self.compact_log.append(f"t{self.tick:04d} PC=0x{self.dp.pc:04x} {mnemonic(self.dp.ir)}")
 
-        self.compact_log.extend(self.dp.mem.io_log)
-        self.dp.mem.io_log.clear()
-
+        self.log_tick(retired=controls.halt or self.state in (State.WRITEBACK, State.BRANCH_TARGET))
         self.tick += 1
 
         if controls.halt:
             self.halted = True
         else:
             self.state = self.next_state(opcode)
+
+    def log_tick(self, *, retired: bool = False, irq_enter: bool = False) -> None:
+        dp = self.dp
+        registers = ", ".join(f"r{i}={value:x}" for i, value in enumerate(dp.rf.regs) if value) or "-"
+        state = "IRQ_ENTER" if irq_enter else self.state.name
+        instruction = "-" if irq_enter else f"0x{dp.ir:08x}   {mnemonic(dp.ir)}"
+        line = (
+            f"TICK {self.tick:4d}   STATE={state:<13}   PC=0x{dp.pc:04x}   IR={instruction}   "
+            f"IRQ={int(self.irq_pending)} | IE={dp.ie} | IN_INT={int(self.in_interrupt)} | RF: {registers}"
+        )
+        self.compact_log.extend(f"t{self.tick:04d} {event}" for event in dp.mem.io_log)
+        if irq_enter:
+            self.compact_log.append(f"t{self.tick:04d} IRQ enter handler")
+        self.trace.record(line, dp.mem.io_log, retired=retired, irq_enter=irq_enter)
 
     # много  return
     def next_state(self, opcode: Opcode) -> State:  # noqa: PLR0911

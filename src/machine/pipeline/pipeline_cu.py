@@ -5,7 +5,7 @@ from machine.multi.multi_cu import ALU_MAP, LOAD_OPS
 from machine.pipeline.hazard_unit import HazardUnit
 from machine.pipeline.pipeline_datapath import PipelineDatapath
 from machine.pipeline.pipeline_logs import log_tick
-from machine.pipeline.stages_dto import ExMem, IdEx, IfId, MemWb
+from machine.pipeline.stages_dto import ExMem, HazardSignals, IdEx, IfId, MemWb
 from machine.signals import (
     AddrMuxSignals,
     AluLeftMux,
@@ -16,6 +16,7 @@ from machine.signals import (
     PCMuxSignals,
     RFWriteSignals,
 )
+from machine.trace import Trace
 
 
 class PipelineControlUnit:
@@ -26,7 +27,7 @@ class PipelineControlUnit:
         self.hazard_unit = HazardUnit(dp)
 
         self.compact_log: list[str] = []
-        self.log_with_states: list[str] = []
+        self.trace = Trace()
 
         self.intSchedule: list[tuple[int, int | str]] = []
         self.irq_pending: bool = False
@@ -52,6 +53,7 @@ class PipelineControlUnit:
                 sel_pc=PCMuxSignals.VECTOR,
             )
             self.do_int(ctrl)
+            log_tick(self, HazardSignals(fetch_enable=False), None, irq_enter=True)
             self.tick += 1
             return
 

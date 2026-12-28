@@ -56,6 +56,7 @@ class Memory:
 
     def read_byte(self, addr: int) -> int:
         if addr == self.port_in:
+            self.io_log.append(f"input {self.input_port:#04x}")
             return self.input_port
 
         self._check_ram_address(addr)

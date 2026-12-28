@@ -1,5 +1,11 @@
+.equ SHORT_GREETING, 0
+
 .data
+.if SHORT_GREETING
+string:  .pstr 'Hi'
+.else
 string:  .pstr 'Hello world'
+.endif
 
 .text
     addi r1, r0, string

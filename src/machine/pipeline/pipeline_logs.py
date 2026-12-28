@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 from typing import TYPE_CHECKING
 
 from isa import mnemonic
@@ -10,13 +9,13 @@ if TYPE_CHECKING:
     from machine.pipeline.stages_dto import HazardSignals
     from machine.signals import PCMuxSignals
 
-logger = logging.getLogger(__name__)
-
 
 def log_tick(
     cu: PipelineControlUnit,
     hazards: HazardSignals,
     redirect: PCMuxSignals | None,
+    *,
+    irq_enter: bool = False,
 ) -> None:
     dp = cu.dp
 
@@ -28,12 +27,16 @@ def log_tick(
     mem_state = dp.ex_mem.opcode.name if dp.ex_mem.valid else "-"
     wb_state = dp.mem_wb.opcode.name if dp.mem_wb.valid else "-"
 
-    if redirect is not None:
+    if irq_enter:
+        hazard = "IRQ_ENTER"
+    elif redirect is not None:
         hazard = "CONTROL"
     elif cu.hazard_unit.halt_pending():
         hazard = "HALT"
     elif hazards.hold_if_id:
         hazard = "RAW"
+    elif cu.irq_pending and dp.ie:
+        hazard = "IRQ_WAIT"
     elif not hazards.fetch_enable:
         hazard = "STRUCTURAL"
     else:
@@ -54,10 +57,4 @@ def log_tick(
         f"RF: {registers}"
     )
 
-    for event in dp.mem.io_log:
-        log_entry += f" | IO: {event}"
-
-    dp.mem.io_log.clear()
-
-    cu.log_with_states.append(log_entry)
-    logger.debug("%s", log_entry)
+    cu.trace.record(log_entry, dp.mem.io_log, retired=dp.mem_wb.valid, irq_enter=irq_enter)

@@ -109,107 +109,135 @@ performance:
     control_hazards: 145
   speedup: 1.44
 out_log_multi: |-
-  TICK    0   STATE=FETCH           PC=0x0000   IR=0x5c000094   j 148   RF:-
-  TICK    1   STATE=DECODE          PC=0x0000   IR=0x5c000094   j 148   RF:-
-  TICK    2   STATE=EXECUTION       PC=0x0000   IR=0x5c000094   j 148   RF:-
-  TICK    3   STATE=WRITEBACK       PC=0x0094   IR=0x5c000094   j 148   RF:-
-  TICK    4   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK    5   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK    6   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK    7   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK    8   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK    9   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   10   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   11   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   12   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   13   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   14   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   15   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   16   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   17   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   18   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   19   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   20   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   21   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   22   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   23   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   24   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   25   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   26   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   27   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   28   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   29   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   30   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   31   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   32   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   33   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   34   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   35   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   36   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   37   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   38   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   39   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   40   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   41   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   42   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   43   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   44   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   45   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   46   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   47   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   48   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
-  TICK   49   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   RF:-
+  TICK    0   STATE=FETCH           PC=0x0000   IR=0x5c000094   j 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    1   STATE=DECODE          PC=0x0000   IR=0x5c000094   j 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    2   STATE=EXECUTION       PC=0x0000   IR=0x5c000094   j 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    3   STATE=WRITEBACK       PC=0x0094   IR=0x5c000094   j 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    4   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    5   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    6   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    7   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    8   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK    9   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   10   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   11   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   12   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   13   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   14   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   15   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   16   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   17   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   18   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   19   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   20   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   21   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   22   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   23   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   24   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   25   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   26   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   27   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   28   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   29   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   30   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   31   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   32   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   33   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   34   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   35   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   36   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   37   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   38   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   39   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   40   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   41   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   42   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   43   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   44   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   45   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   46   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   47   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   48   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK   49   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
   --- [TRUNCATED] ---
-  TICK  912   STATE=FETCH           PC=0x00b0   IR=0x14c90000   and r3, r2, r4   RF:r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  913   STATE=DECODE          PC=0x00b0   IR=0x14c90000   and r3, r2, r4   RF:r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  914   STATE=EXECUTION       PC=0x00b0   IR=0x14c90000   and r3, r2, r4   RF:r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  915   STATE=WRITEBACK       PC=0x00b4   IR=0x14c90000   and r3, r2, r4   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  916   STATE=FETCH           PC=0x00b4   IR=0x410c00c0   beq r4, r3, 192   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  917   STATE=DECODE          PC=0x00b4   IR=0x410c00c0   beq r4, r3, 192   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  918   STATE=EXECUTION       PC=0x00b4   IR=0x410c00c0   beq r4, r3, 192   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  919   STATE=BRANCH_TARGET   PC=0x00b8   IR=0x410c00c0   beq r4, r3, 192   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  920   STATE=FETCH           PC=0x00b8   IR=0x63c000d0   call r15, 208   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  921   STATE=DECODE          PC=0x00b8   IR=0x63c000d0   call r15, 208   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  922   STATE=EXECUTION       PC=0x00b8   IR=0x63c000d0   call r15, 208   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  923   STATE=WRITEBACK       PC=0x00d0   IR=0x63c000d0   call r15, 208   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  924   STATE=FETCH           PC=0x00d0   IR=0x2cc00002   addi r3, r0, 2   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  925   STATE=DECODE          PC=0x00d0   IR=0x2cc00002   addi r3, r0, 2   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  926   STATE=EXECUTION       PC=0x00d0   IR=0x2cc00002   addi r3, r0, 2   RF:r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  927   STATE=WRITEBACK       PC=0x00d4   IR=0x2cc00002   addi r3, r0, 2   RF:r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  928   STATE=FETCH           PC=0x00d4   IR=0x1088c000   div r2, r2, r3   RF:r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  929   STATE=DECODE          PC=0x00d4   IR=0x1088c000   div r2, r2, r3   RF:r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  930   STATE=EXECUTION       PC=0x00d4   IR=0x1088c000   div r2, r2, r3   RF:r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  931   STATE=WRITEBACK       PC=0x00d8   IR=0x1088c000   div r2, r2, r3   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  932   STATE=FETCH           PC=0x00d8   IR=0x348000f4   sw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  933   STATE=DECODE          PC=0x00d8   IR=0x348000f4   sw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  934   STATE=EXECUTION       PC=0x00d8   IR=0x348000f4   sw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  935   STATE=MEMORY          PC=0x00d8   IR=0x348000f4   sw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  936   STATE=WRITEBACK       PC=0x00dc   IR=0x348000f4   sw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  937   STATE=FETCH           PC=0x00dc   IR=0x67c00000   ret r15   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  938   STATE=DECODE          PC=0x00dc   IR=0x67c00000   ret r15   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  939   STATE=EXECUTION       PC=0x00dc   IR=0x67c00000   ret r15   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  940   STATE=WRITEBACK       PC=0x00bc   IR=0x67c00000   ret r15   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  941   STATE=FETCH           PC=0x00bc   IR=0x5c0000a4   j 164   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  942   STATE=DECODE          PC=0x00bc   IR=0x5c0000a4   j 164   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  943   STATE=EXECUTION       PC=0x00bc   IR=0x5c0000a4   j 164   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  944   STATE=WRITEBACK       PC=0x00a4   IR=0x5c0000a4   j 164   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  945   STATE=FETCH           PC=0x00a4   IR=0x308000f4   lw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  946   STATE=DECODE          PC=0x00a4   IR=0x308000f4   lw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  947   STATE=EXECUTION       PC=0x00a4   IR=0x308000f4   lw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  948   STATE=MEMORY          PC=0x00a4   IR=0x308000f4   lw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  949   STATE=WRITEBACK       PC=0x00a8   IR=0x308000f4   lw r2, [r0+244]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  950   STATE=FETCH           PC=0x00a8   IR=0x409000c8   beq r2, r4, 200   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  951   STATE=DECODE          PC=0x00a8   IR=0x409000c8   beq r2, r4, 200   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  952   STATE=EXECUTION       PC=0x00a8   IR=0x409000c8   beq r2, r4, 200   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  953   STATE=BRANCH_TARGET   PC=0x00c8   IR=0x409000c8   beq r2, r4, 200   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  954   STATE=FETCH           PC=0x00c8   IR=0x3c400084   sb r1, [r0+132]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  955   STATE=DECODE          PC=0x00c8   IR=0x3c400084   sb r1, [r0+132]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  956   STATE=EXECUTION       PC=0x00c8   IR=0x3c400084   sb r1, [r0+132]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  957   STATE=MEMORY          PC=0x00c8   IR=0x3c400084   sb r1, [r0+132]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  958   STATE=WRITEBACK       PC=0x00cc   IR=0x3c400084   sb r1, [r0+132]   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  959   STATE=FETCH           PC=0x00cc   IR=0xfc000000   halt   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  960   STATE=DECODE          PC=0x00cc   IR=0xfc000000   halt   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
-  TICK  961   STATE=EXECUTION       PC=0x00cc   IR=0xfc000000   halt   RF:r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  288   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  289   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  290   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  291   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  292   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  293   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  294   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  295   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  296   STATE=FETCH           PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  297   STATE=DECODE          PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  298   STATE=EXECUTION       PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  299   STATE=BRANCH_TARGET   PC=0x0094   IR=0x43400094   beq r13, r0, 148   IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  300   STATE=IRQ_ENTER       PC=0x0004   IR=-   IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94 | IO: IRQ request 34
+  TICK  301   STATE=FETCH           PC=0x0004   IR=0x5c000088   j 136   IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  302   STATE=DECODE          PC=0x0004   IR=0x5c000088   j 136   IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  303   STATE=EXECUTION       PC=0x0004   IR=0x5c000088   j 136   IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  304   STATE=WRITEBACK       PC=0x0088   IR=0x5c000088   j 136   IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  305   STATE=FETCH           PC=0x0088   IR=0x3b400080   lbu r13, [r0+128]   IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  306   STATE=DECODE          PC=0x0088   IR=0x3b400080   lbu r13, [r0+128]   IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  307   STATE=EXECUTION       PC=0x0088   IR=0x3b400080   lbu r13, [r0+128]   IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  308   STATE=MEMORY          PC=0x0088   IR=0x3b400080   lbu r13, [r0+128]   IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94 | IO: input 0x22
+  TICK  309   STATE=WRITEBACK       PC=0x008c   IR=0x3b400080   lbu r13, [r0+128]   IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
+  TICK  310   STATE=FETCH           PC=0x008c   IR=0x374000f4   sw r13, [r0+244]   IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
+  TICK  311   STATE=DECODE          PC=0x008c   IR=0x374000f4   sw r13, [r0+244]   IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
+  TICK  312   STATE=EXECUTION       PC=0x008c   IR=0x374000f4   sw r13, [r0+244]   IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
+  TICK  313   STATE=MEMORY          PC=0x008c   IR=0x374000f4   sw r13, [r0+244]   IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
+  TICK  314   STATE=WRITEBACK       PC=0x0090   IR=0x374000f4   sw r13, [r0+244]   IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
+  --- [TRUNCATED] ---
+  TICK  912   STATE=FETCH           PC=0x00b0   IR=0x14c90000   and r3, r2, r4   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  913   STATE=DECODE          PC=0x00b0   IR=0x14c90000   and r3, r2, r4   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  914   STATE=EXECUTION       PC=0x00b0   IR=0x14c90000   and r3, r2, r4   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  915   STATE=WRITEBACK       PC=0x00b4   IR=0x14c90000   and r3, r2, r4   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  916   STATE=FETCH           PC=0x00b4   IR=0x410c00c0   beq r4, r3, 192   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  917   STATE=DECODE          PC=0x00b4   IR=0x410c00c0   beq r4, r3, 192   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  918   STATE=EXECUTION       PC=0x00b4   IR=0x410c00c0   beq r4, r3, 192   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  919   STATE=BRANCH_TARGET   PC=0x00b8   IR=0x410c00c0   beq r4, r3, 192   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  920   STATE=FETCH           PC=0x00b8   IR=0x63c000d0   call r15, 208   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  921   STATE=DECODE          PC=0x00b8   IR=0x63c000d0   call r15, 208   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  922   STATE=EXECUTION       PC=0x00b8   IR=0x63c000d0   call r15, 208   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  923   STATE=WRITEBACK       PC=0x00d0   IR=0x63c000d0   call r15, 208   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  924   STATE=FETCH           PC=0x00d0   IR=0x2cc00002   addi r3, r0, 2   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  925   STATE=DECODE          PC=0x00d0   IR=0x2cc00002   addi r3, r0, 2   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  926   STATE=EXECUTION       PC=0x00d0   IR=0x2cc00002   addi r3, r0, 2   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  927   STATE=WRITEBACK       PC=0x00d4   IR=0x2cc00002   addi r3, r0, 2   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  928   STATE=FETCH           PC=0x00d4   IR=0x1088c000   div r2, r2, r3   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  929   STATE=DECODE          PC=0x00d4   IR=0x1088c000   div r2, r2, r3   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  930   STATE=EXECUTION       PC=0x00d4   IR=0x1088c000   div r2, r2, r3   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=2, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  931   STATE=WRITEBACK       PC=0x00d8   IR=0x1088c000   div r2, r2, r3   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  932   STATE=FETCH           PC=0x00d8   IR=0x348000f4   sw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  933   STATE=DECODE          PC=0x00d8   IR=0x348000f4   sw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  934   STATE=EXECUTION       PC=0x00d8   IR=0x348000f4   sw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  935   STATE=MEMORY          PC=0x00d8   IR=0x348000f4   sw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  936   STATE=WRITEBACK       PC=0x00dc   IR=0x348000f4   sw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  937   STATE=FETCH           PC=0x00dc   IR=0x67c00000   ret r15   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  938   STATE=DECODE          PC=0x00dc   IR=0x67c00000   ret r15   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  939   STATE=EXECUTION       PC=0x00dc   IR=0x67c00000   ret r15   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  940   STATE=WRITEBACK       PC=0x00bc   IR=0x67c00000   ret r15   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  941   STATE=FETCH           PC=0x00bc   IR=0x5c0000a4   j 164   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  942   STATE=DECODE          PC=0x00bc   IR=0x5c0000a4   j 164   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  943   STATE=EXECUTION       PC=0x00bc   IR=0x5c0000a4   j 164   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  944   STATE=WRITEBACK       PC=0x00a4   IR=0x5c0000a4   j 164   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  945   STATE=FETCH           PC=0x00a4   IR=0x308000f4   lw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  946   STATE=DECODE          PC=0x00a4   IR=0x308000f4   lw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  947   STATE=EXECUTION       PC=0x00a4   IR=0x308000f4   lw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  948   STATE=MEMORY          PC=0x00a4   IR=0x308000f4   lw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  949   STATE=WRITEBACK       PC=0x00a8   IR=0x308000f4   lw r2, [r0+244]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  950   STATE=FETCH           PC=0x00a8   IR=0x409000c8   beq r2, r4, 200   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  951   STATE=DECODE          PC=0x00a8   IR=0x409000c8   beq r2, r4, 200   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  952   STATE=EXECUTION       PC=0x00a8   IR=0x409000c8   beq r2, r4, 200   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  953   STATE=BRANCH_TARGET   PC=0x00c8   IR=0x409000c8   beq r2, r4, 200   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  954   STATE=FETCH           PC=0x00c8   IR=0x3c400084   sb r1, [r0+132]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  955   STATE=DECODE          PC=0x00c8   IR=0x3c400084   sb r1, [r0+132]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  956   STATE=EXECUTION       PC=0x00c8   IR=0x3c400084   sb r1, [r0+132]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  957   STATE=MEMORY          PC=0x00c8   IR=0x3c400084   sb r1, [r0+132]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc | IO: output '\\x0d'
+  TICK  958   STATE=WRITEBACK       PC=0x00cc   IR=0x3c400084   sb r1, [r0+132]   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  959   STATE=FETCH           PC=0x00cc   IR=0xfc000000   halt   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  960   STATE=DECODE          PC=0x00cc   IR=0xfc000000   halt   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
+  TICK  961   STATE=EXECUTION       PC=0x00cc   IR=0xfc000000   halt   IRQ=0 | IE=0 | IN_INT=0 | RF: r1=d, r2=1, r3=2, r4=1, r13=22, r14=94, r15=bc
 
 out_log_pipeline: |-
   TICK    0 | PC=0x0000 | IF=0x5c000094           | ID=-                    | EX=-      | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
@@ -262,6 +290,28 @@ out_log_pipeline: |-
   TICK   47 | PC=0x009c | IF=-                    | ID=di                   | EX=BEQ    | MEM=-      | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=1 | IN_INT=0 | RF: -
   TICK   48 | PC=0x0094 | IF=0x43400094           | ID=-                    | EX=-      | MEM=BEQ    | WB=-      | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
   TICK   49 | PC=0x0098 | IF=0x70000000           | ID=beq r13, r0, 148     | EX=-      | MEM=-      | WB=BEQ    | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  --- [TRUNCATED] ---
+  TICK  293 | PC=0x009c | IF=-                    | ID=di                   | EX=BEQ    | MEM=-      | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  294 | PC=0x0094 | IF=0x43400094           | ID=-                    | EX=-      | MEM=BEQ    | WB=-      | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  295 | PC=0x0098 | IF=0x70000000           | ID=beq r13, r0, 148     | EX=-      | MEM=-      | WB=BEQ    | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  296 | PC=0x009c | IF=-                    | ID=di                   | EX=BEQ    | MEM=-      | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  297 | PC=0x0094 | IF=0x43400094           | ID=-                    | EX=-      | MEM=BEQ    | WB=-      | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  298 | PC=0x0098 | IF=0x70000000           | ID=beq r13, r0, 148     | EX=-      | MEM=-      | WB=BEQ    | HAZARD=-          | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  299 | PC=0x009c | IF=-                    | ID=di                   | EX=BEQ    | MEM=-      | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=1 | IN_INT=0 | RF: -
+  TICK  300 | PC=0x0094 | IF=-                    | ID=-                    | EX=-      | MEM=BEQ    | WB=-      | HAZARD=IRQ_WAIT   | IRQ=1 | IE=1 | IN_INT=0 | RF: - | IO: IRQ request 34
+  TICK  301 | PC=0x0094 | IF=-                    | ID=-                    | EX=-      | MEM=-      | WB=BEQ    | HAZARD=IRQ_WAIT   | IRQ=1 | IE=1 | IN_INT=0 | RF: -
+  TICK  302 | PC=0x0004 | IF=-                    | ID=-                    | EX=-      | MEM=-      | WB=-      | HAZARD=IRQ_ENTER  | IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  303 | PC=0x0004 | IF=0x5c000088           | ID=-                    | EX=-      | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  304 | PC=0x0008 | IF=0x00000000           | ID=j 136                | EX=-      | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  305 | PC=0x000c | IF=-                    | ID=(empty)              | EX=J      | MEM=-      | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  306 | PC=0x0088 | IF=0x3b400080           | ID=-                    | EX=-      | MEM=J      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  307 | PC=0x008c | IF=0x374000f4           | ID=lbu r13, [r0+128]    | EX=-      | MEM=-      | WB=J      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  308 | PC=0x0090 | IF=-                    | ID=sw r13, [r0+244]     | EX=LBU    | MEM=-      | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94
+  TICK  309 | PC=0x0090 | IF=-                    | ID=sw r13, [r0+244]     | EX=-      | MEM=LBU    | WB=-      | HAZARD=RAW        | IRQ=0 | IE=0 | IN_INT=1 | RF: r14=94 | IO: input 0x22
+  TICK  310 | PC=0x0090 | IF=0x6b800000           | ID=sw r13, [r0+244]     | EX=-      | MEM=-      | WB=LBU    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
+  TICK  311 | PC=0x0094 | IF=0x43400094           | ID=iret r14             | EX=SW     | MEM=-      | WB=-      | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
+  TICK  312 | PC=0x0098 | IF=-                    | ID=beq r13, r0, 148     | EX=IRET   | MEM=SW     | WB=-      | HAZARD=CONTROL    | IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
+  TICK  313 | PC=0x0094 | IF=0x43400094           | ID=-                    | EX=-      | MEM=IRET   | WB=SW     | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=1 | RF: r13=22, r14=94
   --- [TRUNCATED] ---
   TICK  619 | PC=0x00d0 | IF=0x2cc00002           | ID=-                    | EX=-      | MEM=CALL   | WB=BEQ    | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=c, r2=4, r4=1, r13=22, r14=94, r15=bc
   TICK  620 | PC=0x00d4 | IF=0x1088c000           | ID=addi r3, r0, 2       | EX=-      | MEM=-      | WB=CALL   | HAZARD=-          | IRQ=0 | IE=0 | IN_INT=0 | RF: r1=c, r2=4, r4=1, r13=22, r14=94, r15=bc

@@ -8,13 +8,12 @@ from machine.pipeline.pipeline_datapath import PipelineDatapath
 
 logger = logging.getLogger(__name__)
 
-LOG_EDGE_LINES = 50
-
 
 @dataclass
 class SimulationResult:
     output: str
     ticks: int
+    instructions: int = 0
     log: list[str] = field(default_factory=list)
     log_with_states: list[str] = field(default_factory=list)
     log_with_states_truncated: str = ""
@@ -49,16 +48,15 @@ class Machine:
             raise RuntimeError(msg)
 
         mem = self.dp.mem
-        state_log = self.cu.log_with_states
-        if len(state_log) > 2 * LOG_EDGE_LINES:
-            state_log = [*state_log[:LOG_EDGE_LINES], "--- [TRUNCATED] ---", *state_log[-LOG_EDGE_LINES:]]
+        trace = self.cu.trace
 
         result = SimulationResult(
             output="".join(chr(c) if isinstance(c, int) else c for c in mem.output_port),
             ticks=self.cu.tick,
+            instructions=len(trace.retired_ticks),
             log=self.cu.compact_log,
-            log_with_states=self.cu.log_with_states,
-            log_with_states_truncated="\n".join(state_log),
+            log_with_states=trace.lines,
+            log_with_states_truncated=trace.truncated(),
             regs=self.dp.rf.regs.copy(),
             mem=mem.memory.copy(),
         )

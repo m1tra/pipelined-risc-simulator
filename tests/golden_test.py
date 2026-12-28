@@ -25,28 +25,32 @@ def test_program(golden) -> None:  # noqa: ANN001
 
     assert m.output == p.output
 
-    m_count = sum("STATE=DECODE " in line for line in m.log_with_states)
-
-    p_count = sum(" | WB=" in line and " | WB=-" not in line for line in p.log_with_states)
+    for result in (m, p):
+        assert len(result.log_with_states) == result.ticks
+        for event in ("input", "output"):
+            marker = f" | IO: {event} "
+            assert result.log_with_states_truncated.count(marker) == int(
+                any(marker in line for line in result.log_with_states)
+            )
 
     log = p.log_with_states
 
     raw_stalls = sum("HAZARD=RAW" in line for line in log)
 
-    structural_stalls = sum("HAZARD=STRUCTURAL" in line and "IRQ=1 | IE=1" not in line for line in log)
+    structural_stalls = sum("HAZARD=STRUCTURAL" in line for line in log)
 
     control_hazards = sum("HAZARD=CONTROL" in line for line in log)
 
     performance = {
         "multi": {
             "ticks": m.ticks,
-            "instructions": m_count,
-            "cpi": round(m.ticks / m_count, 2),
+            "instructions": m.instructions,
+            "cpi": round(m.ticks / m.instructions, 2),
         },
         "pipeline": {
             "ticks": p.ticks,
-            "instructions": p_count,
-            "cpi": round(p.ticks / p_count, 2),
+            "instructions": p.instructions,
+            "cpi": round(p.ticks / p.instructions, 2),
             "raw_stalls": raw_stalls,
             "structural_stalls": structural_stalls,
             "control_hazards": control_hazards,
