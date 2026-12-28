@@ -2,15 +2,16 @@
 
 .data
 .if SHORT_GREETING
-string:  .pstr 'Hi'
+string: .pstr 'Hi'
 .else
-string:  .pstr 'Hello world'
+string: .pstr 'Hello world'
 .endif
 
 .text
     addi r1, r0, string
     lbu  r2, [r1+0]
     addi r1, r1, 1
+
 loop:
     lbu  r3, [r1+0]
     sb   r3, [r0+0x84]

@@ -5,6 +5,7 @@
 print:
     lw   r1, [r0+ptr]
     lbu  r2, [r1]
+
 loop:
     beq  r2, r0, done
     lbu  r3, [r1+1]
@@ -12,6 +13,7 @@ loop:
     addi r1, r1, 1
     addi r2, r2, -1
     j    loop
+
 done:
     ret
 

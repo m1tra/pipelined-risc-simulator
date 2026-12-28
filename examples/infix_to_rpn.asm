@@ -1,13 +1,15 @@
 .text
-j wait_input
-j handler
+    j    wait_input
+    j    handler
 
 .org 0x88
+
 handler:
     lbu  r4, [r0+0x80]
     sb   r4, [r3+string]
     bne  r3, r0, received
-    addi r1, r4, 1 ; length including the length byte
+    addi r1, r4, 1                  ; length including the length byte
+
 received:
     addi r3, r3, 1
     iret
@@ -19,10 +21,10 @@ wait_input:
 
 main:
     addi r1, r0, string
-    lbu  r2, [r1+0] ; len string
+    lbu  r2, [r1+0]                 ; len string
     addi r1, r1, 1
 
-    addi r5, r0, stack_buf 
+    addi r5, r0, stack_buf
     addi r6, r0, stack_buf
     addi r15, r0, result_buf
     addi r13, r0, 0
@@ -43,12 +45,12 @@ parse_letters:
     addi r4, r0, ' '
     bne  r3, r4, is_not_space
     addi r13, r0, 0
-    j parse_letters
+    j    parse_letters
 
 is_not_space:
     addi r4, r0, '0'
     blt  r3, r4, not_number
-    addi r4, r0, ':' ; 9+1
+    addi r4, r0, ':'                ; 9+1
     blt  r3, r4, is_number
 
 not_number:
@@ -59,7 +61,7 @@ not_number:
     beq  r3, r10, is_operand
     beq  r3, r11, is_operand
     beq  r3, r12, is_operand
-    j end_with_err
+    j    end_with_err
 
 is_number:
     addi r4, r0, 1
@@ -74,12 +76,12 @@ number_continue:
     sb   r3, [r15+0]
     addi r15, r15, 1
     addi r13, r0, 1
-    j parse_letters
+    j    parse_letters
 
 left_bracket:
     sb   r3, [r6+0]
     addi r6, r6, 1
-    j parse_letters
+    j    parse_letters
 
 is_operand:
 is_op_loop:
@@ -90,12 +92,12 @@ is_op_loop:
 
     beq  r3, r11, new_is_high
     beq  r3, r12, new_is_high
-    j pop_operator
+    j    pop_operator
 
 new_is_high:
     beq  r4, r11, pop_operator
     beq  r4, r12, pop_operator
-    j skip_operand
+    j    skip_operand
 
 pop_operator:
     addi r14, r0, result_buf
@@ -103,10 +105,11 @@ pop_operator:
     addi r14, r0, ' '
     sb   r14, [r15+0]
     addi r15, r15, 1
+
 emit_popped_operator:
     sb   r4, [r15+0]
     addi r15, r15, 1
-    j is_op_loop
+    j    is_op_loop
 
 skip_operand:
     addi r6, r6, 1
@@ -114,7 +117,7 @@ skip_operand:
 push_operand:
     sb   r3, [r6+0]
     addi r6, r6, 1
-    j parse_letters
+    j    parse_letters
 
 right_bracket:
 is_br_loop:
@@ -128,10 +131,11 @@ is_br_loop:
     addi r14, r0, ' '
     sb   r14, [r15+0]
     addi r15, r15, 1
+
 emit_br_operator:
     sb   r4, [r15+0]
     addi r15, r15, 1
-    j is_br_loop
+    j    is_br_loop
 
 end_parse_letters:
 print_ops:
@@ -145,13 +149,14 @@ print_ops:
     addi r14, r0, ' '
     sb   r14, [r15+0]
     addi r15, r15, 1
+
 emit_stack_operator:
     sb   r4, [r15+0]
     addi r15, r15, 1
-    j print_ops
+    j    print_ops
 
 end_parse:
-    add  r4, r0, r15 ; end of result
+    add  r4, r0, r15                ; end of result
     addi r15, r0, result_buf
 
 print_output:
@@ -159,7 +164,7 @@ print_output:
     lbu  r3, [r15+0]
     sb   r3, [r0+0x84]
     addi r15, r15, 1
-    j print_output
+    j    print_output
 
 end_with_err:
     addi r1, r0, -1
